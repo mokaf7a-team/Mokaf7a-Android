@@ -681,7 +681,7 @@
             android:background="@drawable/white_shape"
             android:fontFamily="@font/new_jf"
             android:gravity="center"
-            android:inputType="number"
+            android:inputType="textPersonName"
             android:textColor="@color/BlueColor"
             android:textSize="16sp"
             app:layout_constraintEnd_toStartOf="@+id/caseName"
