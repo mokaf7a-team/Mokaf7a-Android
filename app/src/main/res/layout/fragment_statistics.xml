@@ -579,7 +579,6 @@
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
             android:background="@drawable/form_box"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/unfinishedReportsLayout">
@@ -632,6 +631,172 @@
                 app:layout_constraintTop_toBottomOf="@+id/textView34" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/numbersLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:background="@drawable/form_box"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/feedbacksLayout">
+
+            <TextView
+                android:id="@+id/textView35"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/new_jf"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
+                android:text="تقرير المساعدة"
+                android:textColor="@color/BlueColor"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/detailsLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:layout_marginTop="8dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/textView35">
+
+                <TextView
+                    android:id="@+id/clothesTV"
+                    style="@style/TextAppearance.AppCompat.Medium"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/btn_gradient_blue"
+                    android:drawablePadding="8dp"
+                    android:fontFamily="@font/new_jf"
+                    android:gravity="center"
+                    android:lineSpacingExtra="8dp"
+                    android:padding="10dp"
+                    android:text="ملابس\n999"
+                    android:textAlignment="center"
+                    android:textColor="@color/whiteColor"
+                    android:textSize="18sp"
+                    app:drawableEndCompat="@drawable/hanger"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/blanketsTV"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="@+id/blanketsTV" />
+
+                <TextView
+                    android:id="@+id/blanketsTV"
+                    style="@style/TextAppearance.AppCompat.Medium"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/btn_gradient_red"
+                    android:drawablePadding="8dp"
+                    android:fontFamily="@font/new_jf"
+                    android:gravity="center"
+                    android:lineSpacingExtra="8dp"
+                    android:padding="10dp"
+                    android:text="بطاطين\n999"
+                    android:textAlignment="center"
+                    android:textColor="@color/whiteColor"
+                    android:textSize="18sp"
+                    app:drawableEndCompat="@drawable/blankets"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintStart_toEndOf="@+id/clothesTV"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/detailsLayout2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/detailsLayout">
+
+                <TextView
+                    android:id="@+id/mealsTV"
+                    style="@style/TextAppearance.AppCompat.Medium"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/btn_green"
+                    android:drawablePadding="8dp"
+                    android:fontFamily="@font/new_jf"
+                    android:gravity="center"
+                    android:lineSpacingExtra="8dp"
+                    android:padding="10dp"
+                    android:text="وجبات\n999"
+                    android:textAlignment="center"
+                    android:textColor="@color/whiteColor"
+                    android:textSize="18sp"
+                    app:drawableEndCompat="@drawable/hanger"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/volsTV"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="@+id/volsTV" />
+
+                <TextView
+                    android:id="@+id/volsTV"
+                    style="@style/TextAppearance.AppCompat.Medium"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/btn_gradient_blue"
+                    android:drawablePadding="8dp"
+                    android:fontFamily="@font/new_jf"
+                    android:gravity="center"
+                    android:lineSpacingExtra="8dp"
+                    android:padding="10dp"
+                    android:text="متطوعين\n999"
+                    android:textAlignment="center"
+                    android:textColor="@color/whiteColor"
+                    android:textSize="18sp"
+                    app:drawableEndCompat="@drawable/blankets"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintStart_toEndOf="@+id/mealsTV"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:id="@+id/casesCountTV"
+                style="@style/TextAppearance.AppCompat.Medium"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/blue_btn"
+                android:drawablePadding="8dp"
+                android:fontFamily="@font/new_jf"
+                android:gravity="center"
+                android:padding="8dp"
+                android:text="اجمالي الحالات : 999"
+                android:textAlignment="center"
+                android:textColor="@color/whiteColor"
+                android:textSize="22sp"
+                app:drawableEndCompat="@drawable/cases"
+                app:layout_constraintTop_toBottomOf="@+id/detailsLayout2"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.core.widget.NestedScrollView>

@@ -1,5 +1,6 @@
 package com.resala.mokaf7a.fragments;
 
+import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
 import android.os.Bundle;
 import android.util.Log;
@@ -21,6 +22,8 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.resala.mokaf7a.R;
 import com.resala.mokaf7a.adapters.Top5Adapter;
+import com.resala.mokaf7a.classes.Case;
+import com.resala.mokaf7a.classes.Hamla;
 import com.resala.mokaf7a.classes.Report;
 import com.resala.mokaf7a.classes.Top5Item;
 import com.resala.mokaf7a.classes.User;
@@ -54,6 +57,8 @@ public class StatisticsFragment extends Fragment {
     DatabaseReference hamalatRef;
     ValueEventListener hamalatListener;
 
+    DatabaseReference casesRef;
+
     private long totalReports;
     private long totalHamalat;
 
@@ -61,6 +66,24 @@ public class StatisticsFragment extends Fragment {
     TextView totalHamalatTV;
 
     TextView totalFeedbacksTV;
+
+    TextView blanketsTV;
+    TextView clothesTV;
+    TextView mealsTV;
+    TextView casesCountTV;
+    TextView volsTV;
+
+    int hamalat_meals;
+    int hamalat_clothes;
+    int hamalat_blankets;
+    int hamalat_cases;
+
+    int all_vols;
+
+    int bla8at_cases;
+    int bla8at_meals;
+    int bla8at_clothes;
+    int bla8at_blankets;
 
     TextView[] unfinishedTwasolTV = new TextView[9];
     TextView[] unfinishedT3amolTV = new TextView[9];
@@ -95,8 +118,13 @@ public class StatisticsFragment extends Fragment {
 
         totalFeedbacksTV = view.findViewById(R.id.totalFeedbacksTV);
 
+        blanketsTV = view.findViewById(R.id.blanketsTV);
+        clothesTV = view.findViewById(R.id.clothesTV);
+        mealsTV = view.findViewById(R.id.mealsTV);
+        casesCountTV = view.findViewById(R.id.casesCountTV);
+        volsTV = view.findViewById(R.id.volsTV);
+
         RecyclerView recyclerView = view.findViewById(R.id.feebacksRecyclerView);
-        recyclerView.setHasFixedSize(true);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new Top5Adapter(top5Items, getContext());
         recyclerView.setAdapter(adapter);
@@ -178,10 +206,49 @@ public class StatisticsFragment extends Fragment {
         hamalatRef = database.getReference("hamalat");
 
         hamalatListener = hamalatRef.addValueEventListener(new ValueEventListener() {
+            @SuppressLint("SetTextI18n")
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                hamalat_meals = 0;
+                hamalat_blankets = 0;
+                hamalat_clothes = 0;
+                hamalat_cases = 0;
+                all_vols = 0;
                 totalHamalat = dataSnapshot.getChildrenCount();
                 totalHamalatTV.setText(String.valueOf(totalHamalat));
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    Hamla hamla = snapshot.getValue(Hamla.class);
+                    assert hamla != null;
+                    all_vols += hamla.boys_count;
+                    all_vols += hamla.girls_count;
+
+                    casesRef = snapshot.getRef().child("cases");
+                    casesRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                            for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                                Case aCase = snapshot.getValue(Case.class);
+                                assert aCase != null;
+                                hamalat_blankets += aCase.blankets;
+                                hamalat_clothes += aCase.clothes;
+                                hamalat_meals += aCase.meals;
+                                hamalat_cases++;
+                            }
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+
+                        }
+                    });
+                }
+                blanketsTV.setText("بطاطين\n" + (hamalat_blankets + bla8at_blankets));
+                clothesTV.setText("ملابس\n" + (hamalat_clothes + bla8at_clothes));
+                mealsTV.setText("وجبات\n" + (hamalat_meals + bla8at_meals));
+                volsTV.setText("متطوعين\n" + (all_vols));
+
+                casesCountTV.setText("اجمالي الحالات : " + (hamalat_cases + bla8at_cases));
+
             }
 
             @Override
@@ -196,8 +263,14 @@ public class StatisticsFragment extends Fragment {
 
         reportsListener = reportsRef.addValueEventListener(
                 new ValueEventListener() {
+                    @SuppressLint("SetTextI18n")
                     @Override
                     public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                        bla8at_meals = 0;
+                        bla8at_blankets = 0;
+                        bla8at_clothes = 0;
+                        bla8at_cases = 0;
+
                         totalFinished = 0;
                         initializeLists();
                         totalReports = dataSnapshot.getChildrenCount();
@@ -214,6 +287,29 @@ public class StatisticsFragment extends Fragment {
                         for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                             Report report = snapshot.getValue(Report.class);
                             assert report != null;
+                            String temp;
+                            temp = (String) report.meals;
+                            if (!temp.trim().equals("") && !temp.trim().isEmpty()) {
+                                bla8at_meals += Integer.parseInt(temp.trim());
+                                Log.d(TAG, "onDataChange: meals :" + temp);
+                            }
+                            temp = (String) report.clothes_num;
+                            if (!temp.trim().equals("") && !temp.trim().isEmpty()) {
+                                bla8at_clothes += Integer.parseInt(temp.trim());
+                                Log.d(TAG, "onDataChange: clothes :" + temp);
+                            }
+                            temp = (String) report.blankets;
+                            if (!temp.trim().equals("") && !temp.trim().isEmpty()) {
+                                bla8at_blankets += Integer.parseInt(temp.trim());
+                                Log.d(TAG, "onDataChange: blankets :" + temp);
+                            }
+                            temp = (String) report.case_num;
+                            if (!temp.trim().equals("") && !temp.trim().isEmpty()) {
+                                bla8at_cases += Integer.parseInt(temp.trim());
+                                Log.d(TAG, "onDataChange: cases :" + temp);
+
+                            }
+
                             if (!(report.feed_back_type == null || report.feed_back_type.trim().isEmpty())) {
                                 totalFinished++;
                                 try {
@@ -241,6 +337,11 @@ public class StatisticsFragment extends Fragment {
                                 }
                             }
                         }
+                        blanketsTV.setText("بطاطين\n" + (hamalat_blankets + bla8at_blankets));
+                        clothesTV.setText("ملابس\n" + (hamalat_clothes + bla8at_clothes));
+                        mealsTV.setText("وجبات\n" + (hamalat_meals + bla8at_meals));
+                        casesCountTV.setText("اجمالي الحالات : " + (hamalat_cases + bla8at_cases));
+
                         updateTopTypes();
                         updateUnfinishedReports();
                     }

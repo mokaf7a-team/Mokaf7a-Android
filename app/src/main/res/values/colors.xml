@@ -15,4 +15,13 @@
     <color name="light_gray">#F6F6F6</color>
     <color name="darker_gray">#C6C6C6</color>
     <color name="gold">#ffd700</color>
+    <color name="new_blue_light">#0bbafb</color>
+    <color name="new_blue_dark">#4285ec</color>
+    <color name="new_yellow_light">#fae500</color>
+    <color name="new_yellow_dark">#eab601</color>
+    <color name="new_red_light">#ea013d</color>
+    <color name="new_red_dark">#be1616</color>
+    <color name="green">#4CAF50</color>
+
+    <color name="disabledButton">#1F000000</color>
 </resources>
