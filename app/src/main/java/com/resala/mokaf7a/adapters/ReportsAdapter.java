@@ -59,7 +59,7 @@ public class ReportsAdapter extends RecyclerView.Adapter<ReportsAdapter.ViewHold
      * position cannot be determined. For this reason, you should only use the <code>position</code>
      * parameter while acquiring the related data item inside this method and should not keep a copy
      * of it. If you need the position of an item later on (e.g. in a click listener), use {@link
-     * ReportsAdapter.ViewHolder#getAdapterPosition()} which will have the updated adapter position.
+     * ReportsAdapter.ViewHolder#getBindingAdapterPosition()} which will have the updated adapter position.
      *
      * @param holder   The ViewHolder which should be updated to represent the contents of the item at
      *                 the given position in the data set.
@@ -118,7 +118,7 @@ public class ReportsAdapter extends RecyclerView.Adapter<ReportsAdapter.ViewHold
 
         @Override
         public void onClick(View view) {
-            int position = getAdapterPosition();
+            int position = getBindingAdapterPosition();
             Report itemClicked = reportItems.get(position);
 
             Intent intent;

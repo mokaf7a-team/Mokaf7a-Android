@@ -13,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
@@ -62,7 +63,7 @@ public class LoginActivity extends AppCompatActivity {
         login_btn = findViewById(R.id.login_btn);
         login_btn.setEnabled(false);
         login_btn.setBackgroundColor(
-                getResources().getColor(R.color.common_google_signin_btn_text_light_disabled));
+                ContextCompat.getColor(this, R.color.disabledButton));
 
         database = FirebaseDatabase.getInstance();
         DatabaseReference adminAccount = database.getReference("AdminAccount");

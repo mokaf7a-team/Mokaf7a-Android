@@ -61,7 +61,7 @@ public class HamalatAdapter extends RecyclerView.Adapter<HamalatAdapter.ViewHold
      * position cannot be determined. For this reason, you should only use the <code>position</code>
      * parameter while acquiring the related data item inside this method and should not keep a copy
      * of it. If you need the position of an item later on (e.g. in a click listener), use {@link
-     * HamalatAdapter.ViewHolder#getAdapterPosition()} which will have the updated adapter position.
+     * HamalatAdapter.ViewHolder#getBindingAdapterPosition()} which will have the updated adapter position.
      *
      * @param holder   The ViewHolder which should be updated to represent the contents of the item at
      *                 the given position in the data set.
@@ -131,7 +131,7 @@ public class HamalatAdapter extends RecyclerView.Adapter<HamalatAdapter.ViewHold
 
         @Override
         public void onClick(View view) {
-            int position = getAdapterPosition();
+            int position = getBindingAdapterPosition();
             Hamla itemClicked = hamlaItems.get(position);
 
             if (view.getId() == delete_btn.getId()) {

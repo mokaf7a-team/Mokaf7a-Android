@@ -1,5 +1,8 @@
 package com.resala.mokaf7a;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -7,7 +10,11 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.viewpager.widget.ViewPager;
 
 import com.google.android.material.tabs.TabLayout;
@@ -26,6 +33,8 @@ public class MainActivity extends AppCompatActivity {
     public TabLayout.Tab tab0;
     public TabLayout.Tab tab1;
     public TabLayout.Tab tab2;
+    private final ActivityResultLauncher<String> notificationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {});
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,12 +72,28 @@ public class MainActivity extends AppCompatActivity {
         textTab2.setText(getString(R.string.tab_text_3));
         ImageView imageViewTab2 = tab2.getCustomView().findViewById(R.id.icon);
         imageViewTab2.setImageResource(R.drawable.bus);
-    }
 
-    @Override
-    public void onBackPressed() {
-        // do nothing
-        Toast.makeText(this, "can't go back .. you can log out only", Toast.LENGTH_SHORT).show();
+        // onBackPressed() is no longer called on Android 16+, so block back via the dispatcher.
+        getOnBackPressedDispatcher()
+                .addCallback(
+                        this,
+                        new OnBackPressedCallback(true) {
+                            @Override
+                            public void handleOnBackPressed() {
+                                Toast.makeText(
+                                                MainActivity.this,
+                                                "can't go back .. you can log out only",
+                                                Toast.LENGTH_SHORT)
+                                        .show();
+                            }
+                        });
+
+        // Android 13+ needs runtime permission to show push notifications.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
     }
 
     public void logOut(View view) {

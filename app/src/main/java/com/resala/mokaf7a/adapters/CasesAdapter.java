@@ -61,7 +61,7 @@ public class CasesAdapter extends RecyclerView.Adapter<CasesAdapter.ViewHolder> 
      * position cannot be determined. For this reason, you should only use the <code>position</code>
      * parameter while acquiring the related data item inside this method and should not keep a copy
      * of it. If you need the position of an item later on (e.g. in a click listener), use {@link
-     * CasesAdapter.ViewHolder#getAdapterPosition()} which will have the updated adapter position.
+     * CasesAdapter.ViewHolder#getBindingAdapterPosition()} which will have the updated adapter position.
      *
      * @param holder   The ViewHolder which should be updated to represent the contents of the item at
      *                 the given position in the data set.
@@ -115,7 +115,7 @@ public class CasesAdapter extends RecyclerView.Adapter<CasesAdapter.ViewHolder> 
 
         @Override
         public void onClick(View view) {
-            int position = getAdapterPosition();
+            int position = getBindingAdapterPosition();
             Case itemClicked = caseItems.get(position);
 
             if (view.getId() == delete_btn.getId()) {

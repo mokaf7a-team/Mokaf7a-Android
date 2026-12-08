@@ -3,6 +3,7 @@ package com.resala.mokaf7a;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -34,7 +35,7 @@ public class SplashActivity extends AppCompatActivity {
                     public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                         myRules = dataSnapshot.getValue(Rules.class);
                         int SPLASH_DISPLAY_LENGTH = 500; // Duration of wait
-                        new Handler()
+                        new Handler(Looper.getMainLooper())
                                 .postDelayed(
                                         () -> {
                                             SplashActivity.this.startActivity(new Intent(getApplicationContext(), StarterActivity.class));
