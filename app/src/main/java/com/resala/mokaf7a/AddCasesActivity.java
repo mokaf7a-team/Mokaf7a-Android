@@ -21,6 +21,7 @@ import com.google.firebase.database.ValueEventListener;
 import com.resala.mokaf7a.adapters.CasesAdapter;
 import com.resala.mokaf7a.classes.Case;
 import com.resala.mokaf7a.utils.Numbers;
+import com.resala.mokaf7a.utils.HamlaTotals;
 
 import java.util.ArrayList;
 
@@ -48,6 +49,8 @@ public class AddCasesActivity extends AppCompatActivity {
         key = intent.getStringExtra("key");
         Log.d("onCreate:", "hamla key =" + key);
         hamalatRef = database.getReference("hamalat").child(key).child("cases");
+        // repair stored totals of older campaigns (they stayed 0 before 2.1)
+        HamlaTotals.recompute(hamalatRef.getParent());
 
         place_et = findViewById(R.id.place_et);
         blanketsCount_et = findViewById(R.id.blanketsCount_et);
@@ -116,6 +119,8 @@ public class AddCasesActivity extends AppCompatActivity {
                 Toast.makeText(getApplicationContext(),
                         "لم يتم حفظ الحالة (" + caseLabel + "): " + error.getMessage(),
                         Toast.LENGTH_LONG).show();
+            } else {
+                HamlaTotals.recompute(ref.getParent().getParent()); // BUG-21
             }
         });
 
