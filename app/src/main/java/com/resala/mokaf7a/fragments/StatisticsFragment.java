@@ -22,11 +22,10 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.resala.mokaf7a.R;
 import com.resala.mokaf7a.adapters.Top5Adapter;
-import com.resala.mokaf7a.classes.Case;
-import com.resala.mokaf7a.classes.Hamla;
 import com.resala.mokaf7a.classes.Report;
 import com.resala.mokaf7a.classes.Top5Item;
 import com.resala.mokaf7a.classes.User;
+import com.resala.mokaf7a.utils.Numbers;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,8 +55,6 @@ public class StatisticsFragment extends Fragment {
 
     DatabaseReference hamalatRef;
     ValueEventListener hamalatListener;
-
-    DatabaseReference casesRef;
 
     private long totalReports;
     private long totalHamalat;
@@ -217,30 +214,17 @@ public class StatisticsFragment extends Fragment {
                 totalHamalat = dataSnapshot.getChildrenCount();
                 totalHamalatTV.setText(String.valueOf(totalHamalat));
                 for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                    Hamla hamla = snapshot.getValue(Hamla.class);
-                    assert hamla != null;
-                    all_vols += hamla.boys_count;
-                    all_vols += hamla.girls_count;
+                    all_vols += Numbers.toInt(snapshot.child("boys_count").getValue());
+                    all_vols += Numbers.toInt(snapshot.child("girls_count").getValue());
 
-                    casesRef = snapshot.getRef().child("cases");
-                    casesRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                            for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                                Case aCase = snapshot.getValue(Case.class);
-                                assert aCase != null;
-                                hamalat_blankets += aCase.blankets;
-                                hamalat_clothes += aCase.clothes;
-                                hamalat_meals += aCase.meals;
-                                hamalat_cases++;
-                            }
-                        }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {
-
-                        }
-                    });
+                    // cases are already inside this snapshot: count them here, before the
+                    // totals are shown, instead of in a separate async read (BUG-07)
+                    for (DataSnapshot caseSnap : snapshot.child("cases").getChildren()) {
+                        hamalat_blankets += Numbers.toInt(caseSnap.child("blankets").getValue());
+                        hamalat_clothes += Numbers.toInt(caseSnap.child("clothes").getValue());
+                        hamalat_meals += Numbers.toInt(caseSnap.child("meals").getValue());
+                        hamalat_cases++;
+                    }
                 }
                 blanketsTV.setText("بطاطين\n" + (hamalat_blankets + bla8at_blankets));
                 clothesTV.setText("ملابس\n" + (hamalat_clothes + bla8at_clothes));
@@ -286,29 +270,12 @@ public class StatisticsFragment extends Fragment {
 
                         for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                             Report report = snapshot.getValue(Report.class);
-                            assert report != null;
-                            String temp;
-                            temp = (String) report.meals;
-                            if (!temp.trim().equals("") && !temp.trim().isEmpty()) {
-                                bla8at_meals += Integer.parseInt(temp.trim());
-                                Log.d(TAG, "onDataChange: meals :" + temp);
-                            }
-                            temp = (String) report.clothes_num;
-                            if (!temp.trim().equals("") && !temp.trim().isEmpty()) {
-                                bla8at_clothes += Integer.parseInt(temp.trim());
-                                Log.d(TAG, "onDataChange: clothes :" + temp);
-                            }
-                            temp = (String) report.blankets;
-                            if (!temp.trim().equals("") && !temp.trim().isEmpty()) {
-                                bla8at_blankets += Integer.parseInt(temp.trim());
-                                Log.d(TAG, "onDataChange: blankets :" + temp);
-                            }
-                            temp = (String) report.case_num;
-                            if (!temp.trim().equals("") && !temp.trim().isEmpty()) {
-                                bla8at_cases += Integer.parseInt(temp.trim());
-                                Log.d(TAG, "onDataChange: cases :" + temp);
-
-                            }
+                            if (report == null) continue;
+                            // values may be numbers, digit text, free text or missing (BUG-18)
+                            bla8at_meals += Numbers.toInt(report.meals);
+                            bla8at_clothes += Numbers.toInt(report.clothes_num);
+                            bla8at_blankets += Numbers.toInt(report.blankets);
+                            bla8at_cases += Numbers.toInt(report.case_num);
 
                             if (!(report.feed_back_type == null || report.feed_back_type.trim().isEmpty())) {
                                 totalFinished++;
@@ -328,8 +295,9 @@ public class StatisticsFragment extends Fragment {
                                 }
                             }
 
+                            String reportBranch = report.branch == null ? "" : report.branch.trim();
                             for (branchIterator = 0; branchIterator < BRANCHES_COUNT; branchIterator++) {
-                                if (report.branch.trim().equals(branches[branchIterator])) {
+                                if (reportBranch.equals(branches[branchIterator])) {
                                     if (report.feed_back_type == null || report.feed_back_type.trim().isEmpty())
                                         unfinishedT3amolCounter[branchIterator]++;
                                     if (report.first_feedback == null || report.first_feedback.trim().isEmpty())
