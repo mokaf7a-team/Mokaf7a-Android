@@ -17,8 +17,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
+import com.resala.mokaf7a.utils.Numbers;
+
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import static com.resala.mokaf7a.LoginActivity.branches;
 import static com.resala.mokaf7a.LoginActivity.isMrkzy;
@@ -123,7 +127,12 @@ public class ReportDetails extends AppCompatActivity {
         reporterGenderTV.setText(genderText);
         reporterPlaceTV.setText(stateText);
         reportDescription_et.setText(notesText);
-        reporterId.setText(idText);
+        key = intent.getStringExtra("key");
+        // short reference = end of the report key, same as shown to the reporter after sending
+        if (key != null && key.length() >= 6)
+            reporterId.setText(idText + "  (" + key.substring(key.length() - 6) + ")");
+        else
+            reporterId.setText(idText);
         reporterFirstFeedback_et.setText(first_feedbackText);
         reporterSecondFeedbackTV.setText(second_feedbackText);
 
@@ -147,7 +156,6 @@ public class ReportDetails extends AppCompatActivity {
         reporterFeedbackType_et.setAdapter(adapter2);
         /* ************************************************/
 
-        key = intent.getStringExtra("key");
         reportsRef = database.getReference("reports");
 
         final Calendar cldr = Calendar.getInstance(Locale.US);
@@ -166,31 +174,55 @@ public class ReportDetails extends AppCompatActivity {
                                     year,
                                     month,
                                     day);
+                    // help date can't be in the future (BUG-25)
+                    picker.getDatePicker().setMaxDate(System.currentTimeMillis());
                     picker.show();
                 });
     }
 
     public void editReport(View view) {
-        reportsRef.child(key).child("first_feedback").setValue(reporterFirstFeedback_et.getText().toString().trim());
-        reportsRef.child(key).child("second_feedback").setValue(reporterSecondFeedbackTV.getText().toString().trim());
-        reportsRef.child(key).child("feed_back").setValue(reporterFeedbackDetails_et.getText().toString().trim());
-        reportsRef.child(key).child("help_date").setValue(reporterFeedbackDate_et.getText().toString().trim());
-        reportsRef.child(key).child("feed_back_type").setValue(reporterFeedbackType_et.getText().toString().trim());
-        reportsRef.child(key).child("case_num").setValue(reporterCasesNum_et.getText().toString().trim());
-        reportsRef.child(key).child("blankets").setValue(reporterBlanketsNum_et.getText().toString().trim());
-        reportsRef.child(key).child("meals").setValue(reporterFoodNum_et.getText().toString().trim());
-        reportsRef.child(key).child("clothes_num").setValue(reporterClothesNum_et.getText().toString().trim());
-        reportsRef.child(key).child("notes").setValue(reportDescription_et.getText().toString().trim());
+        if (key == null) {
+            Toast.makeText(this, "البلاغ ده ملوش مفتاح، مش هينفع يتعدل", Toast.LENGTH_LONG).show();
+            return;
+        }
+        // counts stay text (the web expects text) but only digits, with Arabic digits converted
+        String caseNum = Numbers.readOptionalCount(reporterCasesNum_et);
+        String blankets = Numbers.readOptionalCount(reporterBlanketsNum_et);
+        String meals = Numbers.readOptionalCount(reporterFoodNum_et);
+        String clothes = Numbers.readOptionalCount(reporterClothesNum_et);
+        if (caseNum == null || blankets == null || meals == null || clothes == null) return;
+
+        Map<String, Object> changes = new HashMap<>();
+        changes.put("first_feedback", reporterFirstFeedback_et.getText().toString().trim());
+        changes.put("second_feedback", reporterSecondFeedbackTV.getText().toString().trim());
+        changes.put("feed_back", reporterFeedbackDetails_et.getText().toString().trim());
+        changes.put("help_date", reporterFeedbackDate_et.getText().toString().trim());
+        changes.put("feed_back_type", reporterFeedbackType_et.getText().toString().trim());
+        changes.put("case_num", caseNum);
+        changes.put("blankets", blankets);
+        changes.put("meals", meals);
+        changes.put("clothes_num", clothes);
+        changes.put("notes", reportDescription_et.getText().toString().trim());
 
         /* **********added version 3**********************/
-        reportsRef.child(key).child("case_name").setValue(caseName_et.getText().toString().trim());
+        changes.put("case_name", caseName_et.getText().toString().trim());
         if (isMrkzy) {
-            reportsRef.child(key).child("branch").setValue(reporterBranch_et.getText().toString().trim());
-            reportsRef.child(key).child("area").setValue(reporterAreaTV.getText().toString().trim());
+            changes.put("branch", reporterBranch_et.getText().toString().trim());
+            changes.put("area", reporterAreaTV.getText().toString().trim());
         }
         /* ************************************************/
-        Toast.makeText(this, "تم تعديل البلاغ", Toast.LENGTH_SHORT).show();
-        finish();
+
+        // one write for all fields; confirm only when the server accepted it
+        view.setEnabled(false);
+        reportsRef.child(key).updateChildren(changes, (error, ref) -> {
+            if (error == null) {
+                Toast.makeText(this, "تم تعديل البلاغ", Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                view.setEnabled(true);
+                Toast.makeText(this, "لم يتم حفظ التعديل: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     public void close(View view) {

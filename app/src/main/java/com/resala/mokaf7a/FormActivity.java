@@ -1,5 +1,6 @@
 package com.resala.mokaf7a;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -89,7 +90,12 @@ public class FormActivity extends AppCompatActivity implements AdapterView.OnIte
         // Setting the ArrayAdapter data on the Spinner
         reporterSeenTV.setAdapter(ab);
 
-        ArrayAdapter<String> ac = new ArrayAdapter<>(this, R.layout.spinner_item, branches);
+        // the public form doesn't offer "مركزي": a report must go to a real branch (BUG-25)
+        ArrayList<String> reportBranches = new ArrayList<>();
+        for (String b : branches) {
+            if (!b.equals(branches[9])) reportBranches.add(b);
+        }
+        ArrayAdapter<String> ac = new ArrayAdapter<>(this, R.layout.spinner_item, reportBranches);
         ac.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         // Setting the ArrayAdapter data on the Spinner
         reporterBranchTV.setAdapter(ac);
@@ -116,6 +122,11 @@ public class FormActivity extends AppCompatActivity implements AdapterView.OnIte
         month = cldr.get(Calendar.MONTH);
         year = cldr.get(Calendar.YEAR);
         String todayDate = year + "-" + (month + 1) + "-" + day;
+        if (reporterAreaTV.getSelectedItem() == null) {
+            Toast.makeText(this, "اختار المنطقة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        view.setEnabled(false);
         reportsRef.setValue(new Report(reporterAddressTV.getText().toString().trim()
                 , reporterAreaTV.getSelectedItem().toString()
                 , reporterBranchTV.getSelectedItem().toString()
@@ -126,9 +137,25 @@ public class FormActivity extends AppCompatActivity implements AdapterView.OnIte
                 , reporterPhoneTV.getText().toString().trim()
                 , reportsRef.getKey()
                 , reporterSeenTV.getSelectedItem().toString()
-                , reporterPlaceTV.getSelectedItem().toString()));
-        Toast.makeText(this, "تم تسجيل البلاغ بنجاح", Toast.LENGTH_SHORT).show();
-        finish();
+                , reporterPlaceTV.getSelectedItem().toString()), (error, ref) -> {
+            if (error == null) {
+                showSentConfirmation(ref.getKey());
+            } else {
+                view.setEnabled(true);
+                Toast.makeText(this, "لم يتم ارسال البلاغ: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    /** Shown only after the server saved the report, with a short reference for follow-up. */
+    private void showSentConfirmation(String key) {
+        String ref = key != null && key.length() >= 6 ? key.substring(key.length() - 6) : String.valueOf(key);
+        new AlertDialog.Builder(this)
+                .setTitle("تم تسجيل البلاغ بنجاح")
+                .setMessage("رقم البلاغ المرجعي: " + ref + "\nشكرا ليك، الفرع هيتواصل معاك.")
+                .setCancelable(false)
+                .setPositiveButton("تمام", (d, w) -> finish())
+                .show();
     }
 
     private boolean validateForm() {
