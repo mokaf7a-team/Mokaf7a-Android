@@ -17,6 +17,8 @@ import com.resala.mokaf7a.classes.Hamla;
 
 import com.resala.mokaf7a.utils.Numbers;
 
+import com.resala.mokaf7a.utils.Dates;
+
 import java.util.Calendar;
 import java.util.Locale;
 
@@ -56,14 +58,16 @@ public class AddHamlaActivity extends AppCompatActivity {
         hamlaDate_et.setOnClickListener(
                 v -> {
                     // date picker dialog
+                    // open on the field's date if it has one, else today; save as YYYY-MM-DD (BUG-22)
+                    int[] current = Dates.parse(hamlaDate_et.getText().toString());
                     picker =
                             new DatePickerDialog(
                                     AddHamlaActivity.this,
                                     (view, year, monthOfYear, dayOfMonth) ->
-                                            hamlaDate_et.setText(dayOfMonth + "-" + (monthOfYear + 1) + "-" + year),
-                                    year,
-                                    month,
-                                    day);
+                                            hamlaDate_et.setText(Dates.iso(year, monthOfYear + 1, dayOfMonth)),
+                                    current != null ? current[0] : year,
+                                    current != null ? current[1] - 1 : month,
+                                    current != null ? current[2] : day);
                     // a campaign can't be dated in the future (BUG-25)
                     picker.getDatePicker().setMaxDate(System.currentTimeMillis());
                     picker.show();

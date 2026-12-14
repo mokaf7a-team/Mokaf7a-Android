@@ -21,6 +21,8 @@ import com.google.firebase.database.ValueEventListener;
 import com.resala.mokaf7a.classes.Report;
 
 import java.util.ArrayList;
+import com.resala.mokaf7a.utils.Dates;
+
 import java.util.Calendar;
 import java.util.Locale;
 
@@ -121,7 +123,7 @@ public class FormActivity extends AppCompatActivity implements AdapterView.OnIte
         day = cldr.get(Calendar.DAY_OF_MONTH);
         month = cldr.get(Calendar.MONTH);
         year = cldr.get(Calendar.YEAR);
-        String todayDate = year + "-" + (month + 1) + "-" + day;
+        String todayDate = Dates.todayIso(); // YYYY-MM-DD (BUG-22)
         if (reporterAreaTV.getSelectedItem() == null) {
             Toast.makeText(this, "اختار المنطقة", Toast.LENGTH_SHORT).show();
             return;

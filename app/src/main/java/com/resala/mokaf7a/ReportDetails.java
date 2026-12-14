@@ -19,6 +19,8 @@ import com.google.firebase.database.FirebaseDatabase;
 
 import com.resala.mokaf7a.utils.Numbers;
 
+import com.resala.mokaf7a.utils.Dates;
+
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Locale;
@@ -166,14 +168,16 @@ public class ReportDetails extends AppCompatActivity {
         reporterFeedbackDate_et.setOnClickListener(
                 v -> {
                     // date picker dialog
+                    // open on the field's date if it has one, else today; save as YYYY-MM-DD (BUG-22)
+                    int[] current = Dates.parse(reporterFeedbackDate_et.getText().toString());
                     picker =
                             new DatePickerDialog(
                                     ReportDetails.this,
                                     (view, year, monthOfYear, dayOfMonth) ->
-                                            reporterFeedbackDate_et.setText(dayOfMonth + "-" + (monthOfYear + 1) + "-" + year),
-                                    year,
-                                    month,
-                                    day);
+                                            reporterFeedbackDate_et.setText(Dates.iso(year, monthOfYear + 1, dayOfMonth)),
+                                    current != null ? current[0] : year,
+                                    current != null ? current[1] - 1 : month,
+                                    current != null ? current[2] : day);
                     // help date can't be in the future (BUG-25)
                     picker.getDatePicker().setMaxDate(System.currentTimeMillis());
                     picker.show();
@@ -196,7 +200,7 @@ public class ReportDetails extends AppCompatActivity {
         changes.put("first_feedback", reporterFirstFeedback_et.getText().toString().trim());
         changes.put("second_feedback", reporterSecondFeedbackTV.getText().toString().trim());
         changes.put("feed_back", reporterFeedbackDetails_et.getText().toString().trim());
-        changes.put("help_date", reporterFeedbackDate_et.getText().toString().trim());
+        changes.put("help_date", Dates.toIso(reporterFeedbackDate_et.getText().toString()));
         changes.put("feed_back_type", reporterFeedbackType_et.getText().toString().trim());
         changes.put("case_num", caseNum);
         changes.put("blankets", blankets);

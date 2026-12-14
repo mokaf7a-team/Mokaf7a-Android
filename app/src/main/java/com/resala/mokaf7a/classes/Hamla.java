@@ -2,6 +2,8 @@ package com.resala.mokaf7a.classes;
 
 import androidx.annotation.NonNull;
 
+import com.resala.mokaf7a.utils.Dates;
+
 public class Hamla implements Comparable {
     public String branch;
     public int boys_count;
@@ -58,11 +60,7 @@ public class Hamla implements Comparable {
         /* For Descending order do like this */
         //    return compared.compareTo(this.mosharkaType);
 
-        String[] comparedDate = ((Hamla) o).date.split("-", 3);
-        int comparedDate_int = Integer.parseInt(comparedDate[2]) * 365 + Integer.parseInt(comparedDate[1]) * 30 + Integer.parseInt(comparedDate[0]);
-        String[] otherDate = this.date.split("-", 3);
-        int otherDate_int = Integer.parseInt(otherDate[2]) * 365 + Integer.parseInt(otherDate[1]) * 30 + Integer.parseInt(otherDate[0]);
-
-        return otherDate_int - comparedDate_int;
+        // newest first; old "d-M-yyyy" and new "YYYY-MM-DD" dates both compare correctly
+        return Dates.toIso(((Hamla) o).date).compareTo(Dates.toIso(this.date));
     }
 }

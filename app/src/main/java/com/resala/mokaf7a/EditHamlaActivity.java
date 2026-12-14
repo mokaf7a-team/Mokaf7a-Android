@@ -16,6 +16,8 @@ import com.google.firebase.database.FirebaseDatabase;
 
 import com.resala.mokaf7a.utils.Numbers;
 
+import com.resala.mokaf7a.utils.Dates;
+
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Locale;
@@ -71,14 +73,16 @@ public class EditHamlaActivity extends AppCompatActivity {
         hamlaDate_et.setOnClickListener(
                 v -> {
                     // date picker dialog
+                    // open on the field's date if it has one, else today; save as YYYY-MM-DD (BUG-22)
+                    int[] current = Dates.parse(hamlaDate_et.getText().toString());
                     picker =
                             new DatePickerDialog(
                                     EditHamlaActivity.this,
                                     (view, year, monthOfYear, dayOfMonth) ->
-                                            hamlaDate_et.setText(dayOfMonth + "-" + (monthOfYear + 1) + "-" + year),
-                                    year,
-                                    month,
-                                    day);
+                                            hamlaDate_et.setText(Dates.iso(year, monthOfYear + 1, dayOfMonth)),
+                                    current != null ? current[0] : year,
+                                    current != null ? current[1] - 1 : month,
+                                    current != null ? current[2] : day);
                     // a campaign can't be dated in the future (BUG-25)
                     picker.getDatePicker().setMaxDate(System.currentTimeMillis());
                     picker.show();
@@ -124,7 +128,7 @@ public class EditHamlaActivity extends AppCompatActivity {
         changes.put("boys_count", Numbers.readInRange(boysCount_et, 0, 300));
         changes.put("girls_count", Numbers.readInRange(girlsCount_et, 0, 300));
         changes.put("road", hamlaRoad_et.getText().toString().trim());
-        changes.put("date", hamlaDate_et.getText().toString().trim());
+        changes.put("date", Dates.toIso(hamlaDate_et.getText().toString())); // old formats become YYYY-MM-DD
         view.setEnabled(false);
         hamalatRef.updateChildren(changes, (error, ref) -> {
             if (error == null) {
