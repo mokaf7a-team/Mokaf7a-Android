@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.resala.mokaf7a.R;
 import com.resala.mokaf7a.ReportDetails;
 import com.resala.mokaf7a.classes.Report;
+import com.resala.mokaf7a.utils.Numbers;
 
 import java.util.ArrayList;
 
@@ -135,10 +136,10 @@ public class ReportsAdapter extends RecyclerView.Adapter<ReportsAdapter.ViewHold
             intent.putExtra("second_feedback", itemClicked.second_feedback);
 
             intent.putExtra("id", String.valueOf(itemClicked.id));
-            intent.putExtra("blankets", String.valueOf(itemClicked.blankets));
-            intent.putExtra("case_num", String.valueOf(itemClicked.case_num));
-            intent.putExtra("clothes_num", String.valueOf(itemClicked.clothes_num));
-            intent.putExtra("meals", String.valueOf(itemClicked.meals));
+            intent.putExtra("blankets", Numbers.toText(itemClicked.blankets));
+            intent.putExtra("case_num", Numbers.toText(itemClicked.case_num));
+            intent.putExtra("clothes_num", Numbers.toText(itemClicked.clothes_num));
+            intent.putExtra("meals", Numbers.toText(itemClicked.meals));
             intent.putExtra("help_date", itemClicked.help_date);
             intent.putExtra("feed_back_type", itemClicked.feed_back_type);
             intent.putExtra("feed_back", itemClicked.feed_back);

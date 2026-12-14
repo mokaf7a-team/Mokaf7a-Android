@@ -5,6 +5,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.ImageButton;
@@ -59,6 +60,8 @@ public class ShowDataFragment extends Fragment {
 
     DatabaseReference reportsRef;
     ValueEventListener reportsListener;
+    // latest reports from the server; filters are applied to it without reloading (BUG-23)
+    DataSnapshot lastReports;
 
     @Override
     public void onResume() {
@@ -70,6 +73,8 @@ public class ShowDataFragment extends Fragment {
             textView.setVisibility(View.VISIBLE);
             branchSpin.setVisibility(View.VISIBLE);
         }
+        // the user's branch is loaded by the statistics tab, maybe after this list loaded
+        applyFilters();
     }
 
     @Override
@@ -96,7 +101,23 @@ public class ShowDataFragment extends Fragment {
         branchSpin.setSelection(9);
 
         unFinishedTwasolcheckbox = view.findViewById(R.id.allReportscheckbox);
-        unFinishedTwasolcheckbox.setOnClickListener(v -> unFinishedTwasolFilter = unFinishedTwasolcheckbox.isChecked());
+        unFinishedTwasolcheckbox.setOnClickListener(v -> {
+            unFinishedTwasolFilter = unFinishedTwasolcheckbox.isChecked();
+            applyFilters();
+        });
+
+        AdapterView.OnItemSelectedListener refilter = new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
+                applyFilters();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        };
+        spin.setOnItemSelectedListener(refilter);
+        branchSpin.setOnItemSelectedListener(refilter);
 
         RecyclerView recyclerView = view.findViewById(R.id.reportsRecyclerView);
         recyclerView.setHasFixedSize(true);
@@ -105,61 +126,22 @@ public class ShowDataFragment extends Fragment {
         recyclerView.setAdapter(adapter);
 
         refresh_btn = view.findViewById(R.id.refresh_btn);
-        refresh_btn.setOnClickListener(v -> {
-            refreshReports();
-        });
+        refresh_btn.setOnClickListener(v -> applyFilters());
+        listenToReports();
         return view;
 
     }
 
-    private void refreshReports() {
+    /** One live listener for the fragment's view; the list fills as soon as data arrives. */
+    private void listenToReports() {
         reportsRef = database.getReference("reports");
 
         reportsListener = reportsRef.addValueEventListener(
                 new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                        reportItems.clear();
-                        adapter.notifyDataSetChanged();
-
-                        int current_id = 0;
-                        for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
-                            Report report = snapshot.getValue(Report.class);
-                            assert report != null;
-
-                            current_id++;
-                            report.setId(current_id);
-                            if (isMrkzy && !branchSpin.getSelectedItem().toString().equals(branches[9]) && !report.branch.trim().equals(branchSpin.getSelectedItem().toString()))
-                                continue;
-
-                            if (!isMrkzy && !report.branch.trim().equals(userBranch))
-                                continue;
-
-                            if (unFinishedTwasolFilter) {
-                                if (!(report.first_feedback == null || report.first_feedback.trim().isEmpty()))
-                                    continue;
-                            }
-
-                            if (spin.getSelectedItem().toString().equals(t3amolTypes[0])) //الكل
-                                reportItems.add(report);
-                            else if (report.feed_back_type == null || report.feed_back_type.trim().isEmpty()) //جاري التعامل
-                            {
-                                if (spin.getSelectedItem().toString().equals(t3amolTypes[6]))
-                                    reportItems.add(report);
-                            } else if (!spin.getSelectedItem().toString().equals(t3amolTypes[7]) &&
-                                    Arrays.asList(t3amolTypes).contains(report.feed_back_type.trim())) {
-                                //مش اخري .. تعامل موجود في الانواع .. هل هو مطابق ؟
-                                if (report.feed_back_type.trim().equals(spin.getSelectedItem().toString()))
-                                    reportItems.add(report);
-                            } else if (spin.getSelectedItem().toString().equals(t3amolTypes[7]) &&
-                                    !Arrays.asList(t3amolTypes).contains(report.feed_back_type.trim())) {
-                                reportItems.add(report);
-                            } else {
-                                Log.e(TAG, "onDataChange: write reports impossible situation");
-                            }
-
-                        }
-                        adapter.notifyDataSetChanged();
+                        lastReports = dataSnapshot;
+                        applyFilters();
                     }
 
                     @Override
@@ -170,11 +152,62 @@ public class ShowDataFragment extends Fragment {
                 });
     }
 
+    private void applyFilters() {
+        if (lastReports == null || adapter == null) return;
+        reportItems.clear();
+
+        int current_id = 0;
+        for (DataSnapshot snapshot : lastReports.getChildren()) {
+            Report report = snapshot.getValue(Report.class);
+            if (report == null) continue;
+            // some old reports have no pushid field; the database key is the same value
+            if (report.pushid == null || report.pushid.trim().isEmpty())
+                report.pushid = snapshot.getKey();
+
+            current_id++;
+            report.setId(current_id);
+            String reportBranch = report.branch == null ? "" : report.branch.trim();
+            if (isMrkzy && !branchSpin.getSelectedItem().toString().equals(branches[9]) && !reportBranch.equals(branchSpin.getSelectedItem().toString()))
+                continue;
+
+            if (!isMrkzy && !reportBranch.equals(userBranch))
+                continue;
+
+            if (unFinishedTwasolFilter) {
+                if (!(report.first_feedback == null || report.first_feedback.trim().isEmpty()))
+                    continue;
+            }
+
+            if (spin.getSelectedItem().toString().equals(t3amolTypes[0])) //الكل
+                reportItems.add(report);
+            else if (report.feed_back_type == null || report.feed_back_type.trim().isEmpty()) //جاري التعامل
+            {
+                if (spin.getSelectedItem().toString().equals(t3amolTypes[6]))
+                    reportItems.add(report);
+            } else if (!spin.getSelectedItem().toString().equals(t3amolTypes[7]) &&
+                    Arrays.asList(t3amolTypes).contains(report.feed_back_type.trim())) {
+                //مش اخري .. تعامل موجود في الانواع .. هل هو مطابق ؟
+                if (report.feed_back_type.trim().equals(spin.getSelectedItem().toString()))
+                    reportItems.add(report);
+            } else if (spin.getSelectedItem().toString().equals(t3amolTypes[7]) &&
+                    !Arrays.asList(t3amolTypes).contains(report.feed_back_type.trim())) {
+                reportItems.add(report);
+            } else {
+                Log.e(TAG, "onDataChange: write reports impossible situation");
+            }
+
+        }
+        adapter.notifyDataSetChanged();
+    }
+
+    // the pager can destroy and recreate this view: detach here so listeners don't pile up
     @Override
-    public void onDestroy() {
-        super.onDestroy();
+    public void onDestroyView() {
+        super.onDestroyView();
         if (reportsRef != null && reportsListener != null) {
             reportsRef.removeEventListener(reportsListener);
+            reportsListener = null;
         }
+        lastReports = null;
     }
 }
