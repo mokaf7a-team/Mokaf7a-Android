@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,6 +20,7 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.resala.mokaf7a.adapters.CasesAdapter;
 import com.resala.mokaf7a.classes.Case;
+import com.resala.mokaf7a.utils.Numbers;
 
 import java.util.ArrayList;
 
@@ -89,27 +91,10 @@ public class AddCasesActivity extends AppCompatActivity {
         } else {
             place_et.setError(null);
         }
-        String meals = mealsCount_et.getText().toString();
-        if (TextUtils.isEmpty(meals)) {
-            mealsCount_et.setError("Required.");
-            valid = false;
-        } else {
-            mealsCount_et.setError(null);
-        }
-        String clothes = clothesCount_et.getText().toString();
-        if (TextUtils.isEmpty(clothes)) {
-            clothesCount_et.setError("Required.");
-            valid = false;
-        } else {
-            clothesCount_et.setError(null);
-        }
-        String blankets = blanketsCount_et.getText().toString();
-        if (TextUtils.isEmpty(blankets)) {
-            blanketsCount_et.setError("Required.");
-            valid = false;
-        } else {
-            blanketsCount_et.setError(null);
-        }
+        // whole numbers only, Arabic digits accepted (BUG-18/19); per-case limits from QA report
+        if (Numbers.readInRange(mealsCount_et, 0, 20) == null) valid = false;
+        if (Numbers.readInRange(blanketsCount_et, 0, 20) == null) valid = false;
+        if (Numbers.readInRange(clothesCount_et, 0, 999) == null) valid = false;
         return valid;
 
     }
@@ -118,19 +103,27 @@ public class AddCasesActivity extends AppCompatActivity {
         if (!validateForm()) return;
 
         DatabaseReference casesRef = hamalatRef.push();
+        String caseLabel = place_et.getText().toString().trim();
+        // fields clear right away (cases are entered quickly on the street, often with weak
+        // signal; the case shows in the list from the local copy). Only a rejection is reported.
         casesRef.setValue(new Case(
-                place_et.getText().toString().trim(),
+                caseLabel,
                 caseName_et.getText().toString().trim(),
-                Integer.parseInt(mealsCount_et.getText().toString().trim()),
-                Integer.parseInt(blanketsCount_et.getText().toString().trim()),
-                Integer.parseInt(clothesCount_et.getText().toString().trim())));
+                Numbers.readInRange(mealsCount_et, 0, 20),
+                Numbers.readInRange(blanketsCount_et, 0, 20),
+                Numbers.readInRange(clothesCount_et, 0, 999)), (error, ref) -> {
+            if (error != null) {
+                Toast.makeText(getApplicationContext(),
+                        "لم يتم حفظ الحالة (" + caseLabel + "): " + error.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
 
         blanketsCount_et.setText("");
         clothesCount_et.setText("");
         mealsCount_et.setText("");
         caseName_et.setText("");
         place_et.setText("");
-
     }
 
     public void close(View view) {

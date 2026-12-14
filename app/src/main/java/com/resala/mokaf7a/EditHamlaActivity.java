@@ -14,8 +14,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
+import com.resala.mokaf7a.utils.Numbers;
+
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class EditHamlaActivity extends AppCompatActivity {
 
@@ -75,6 +79,8 @@ public class EditHamlaActivity extends AppCompatActivity {
                                     year,
                                     month,
                                     day);
+                    // a campaign can't be dated in the future (BUG-25)
+                    picker.getDatePicker().setMaxDate(System.currentTimeMillis());
                     picker.show();
                 });
     }
@@ -82,21 +88,9 @@ public class EditHamlaActivity extends AppCompatActivity {
     private boolean validateForm() {
         boolean valid = true;
 
-        String boys = boysCount_et.getText().toString();
-        if (TextUtils.isEmpty(boys)) {
-            boysCount_et.setError("Required.");
-            valid = false;
-        } else {
-            boysCount_et.setError(null);
-        }
-
-        String girls = girlsCount_et.getText().toString();
-        if (TextUtils.isEmpty(girls)) {
-            girlsCount_et.setError("Required.");
-            valid = false;
-        } else {
-            girlsCount_et.setError(null);
-        }
+        // whole numbers 0-300 only, Arabic digits accepted (BUG-18/19)
+        if (Numbers.readInRange(boysCount_et, 0, 300) == null) valid = false;
+        if (Numbers.readInRange(girlsCount_et, 0, 300) == null) valid = false;
 
         String road = hamlaRoad_et.getText().toString();
         if (TextUtils.isEmpty(road)) {
@@ -124,21 +118,25 @@ public class EditHamlaActivity extends AppCompatActivity {
         if (!validateForm()) return;
         hamalatRef = database.getReference("hamalat").child(key);
 
-        hamalatRef.child("branch").setValue(branch);
-        hamalatRef.child("boys_count").setValue(Integer.parseInt(boysCount_et.getText().toString().trim()));
-        hamalatRef.child("girls_count").setValue(Integer.parseInt(girlsCount_et.getText().toString().trim()));
-        hamalatRef.child("road").setValue(hamlaRoad_et.getText().toString().trim());
-        hamalatRef.child("date").setValue(hamlaDate_et.getText().toString().trim());
-
-//        hamalatRef.setValue(new Hamla(branch
-//                , Integer.parseInt(boysCount_et.getText().toString().trim())
-//                , Integer.parseInt(girlsCount_et.getText().toString().trim())
-//                , hamlaRoad_et.getText().toString().trim()
-//                , hamlaDate_et.getText().toString().trim()));
-        Toast.makeText(this, "تم تعديل الحملة بنجاح", Toast.LENGTH_SHORT).show();
-        Intent intent = new Intent(getApplicationContext(), AddCasesActivity.class);
-        intent.putExtra("key", key);
-        startActivity(intent);
-        finish();
+        // one write for all fields; continue only when the server accepted it
+        Map<String, Object> changes = new HashMap<>();
+        if (branch != null) changes.put("branch", branch); // a null value would delete the field
+        changes.put("boys_count", Numbers.readInRange(boysCount_et, 0, 300));
+        changes.put("girls_count", Numbers.readInRange(girlsCount_et, 0, 300));
+        changes.put("road", hamlaRoad_et.getText().toString().trim());
+        changes.put("date", hamlaDate_et.getText().toString().trim());
+        view.setEnabled(false);
+        hamalatRef.updateChildren(changes, (error, ref) -> {
+            if (error == null) {
+                Toast.makeText(this, "تم تعديل الحملة بنجاح", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(getApplicationContext(), AddCasesActivity.class);
+                intent.putExtra("key", key);
+                startActivity(intent);
+                finish();
+            } else {
+                view.setEnabled(true);
+                Toast.makeText(this, "لم يتم حفظ التعديل: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }

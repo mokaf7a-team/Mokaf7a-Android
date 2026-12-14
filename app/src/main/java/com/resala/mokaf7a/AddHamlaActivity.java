@@ -15,6 +15,8 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.resala.mokaf7a.classes.Hamla;
 
+import com.resala.mokaf7a.utils.Numbers;
+
 import java.util.Calendar;
 import java.util.Locale;
 
@@ -62,6 +64,8 @@ public class AddHamlaActivity extends AppCompatActivity {
                                     year,
                                     month,
                                     day);
+                    // a campaign can't be dated in the future (BUG-25)
+                    picker.getDatePicker().setMaxDate(System.currentTimeMillis());
                     picker.show();
                 });
     }
@@ -69,21 +73,9 @@ public class AddHamlaActivity extends AppCompatActivity {
     private boolean validateForm() {
         boolean valid = true;
 
-        String boys = boysCount_et.getText().toString();
-        if (TextUtils.isEmpty(boys)) {
-            boysCount_et.setError("Required.");
-            valid = false;
-        } else {
-            boysCount_et.setError(null);
-        }
-
-        String girls = girlsCount_et.getText().toString();
-        if (TextUtils.isEmpty(girls)) {
-            girlsCount_et.setError("Required.");
-            valid = false;
-        } else {
-            girlsCount_et.setError(null);
-        }
+        // whole numbers 0-300 only, Arabic digits accepted (BUG-18/19)
+        if (Numbers.readInRange(boysCount_et, 0, 300) == null) valid = false;
+        if (Numbers.readInRange(girlsCount_et, 0, 300) == null) valid = false;
 
         String road = hamlaRoad_et.getText().toString();
         if (TextUtils.isEmpty(road)) {
@@ -109,16 +101,27 @@ public class AddHamlaActivity extends AppCompatActivity {
 
     public void AddHamla(View view) {
         if (!validateForm()) return;
+        if (userBranch == null) {
+            Toast.makeText(this, "لسه بنحمل بيانات الفرع، حاول تاني", Toast.LENGTH_SHORT).show();
+            return;
+        }
         hamalatRef = database.getReference("hamalat").push();
+        view.setEnabled(false);
         hamalatRef.setValue(new Hamla(userBranch
-                , Integer.parseInt(boysCount_et.getText().toString().trim())
-                , Integer.parseInt(girlsCount_et.getText().toString().trim())
+                , Numbers.readInRange(boysCount_et, 0, 300)
+                , Numbers.readInRange(girlsCount_et, 0, 300)
                 , hamlaRoad_et.getText().toString().trim()
-                , hamlaDate_et.getText().toString().trim()));
-        Toast.makeText(this, "تم تسجيل الحملة بنجاح", Toast.LENGTH_SHORT).show();
-        Intent intent = new Intent(getApplicationContext(), AddCasesActivity.class);
-        intent.putExtra("key", hamalatRef.getKey());
-        startActivity(intent);
-        finish();
+                , hamlaDate_et.getText().toString().trim()), (error, ref) -> {
+            if (error == null) {
+                Toast.makeText(this, "تم تسجيل الحملة بنجاح", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(getApplicationContext(), AddCasesActivity.class);
+                intent.putExtra("key", ref.getKey());
+                startActivity(intent);
+                finish();
+            } else {
+                view.setEnabled(true);
+                Toast.makeText(this, "لم يتم تسجيل الحملة: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }
