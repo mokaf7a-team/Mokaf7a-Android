@@ -23,6 +23,8 @@ public class SplashActivity extends AppCompatActivity {
     public static Rules myRules;
     FirebaseDatabase database;
 
+    private boolean moved;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -34,23 +36,23 @@ public class SplashActivity extends AppCompatActivity {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                         myRules = dataSnapshot.getValue(Rules.class);
-                        int SPLASH_DISPLAY_LENGTH = 500; // Duration of wait
-                        new Handler(Looper.getMainLooper())
-                                .postDelayed(
-                                        () -> {
-                                            SplashActivity.this.startActivity(new Intent(getApplicationContext(), StarterActivity.class));
-                                            SplashActivity.this.finish();
-                                        },
-                                        SPLASH_DISPLAY_LENGTH);
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> goOn(), 500);
                     }
 
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
-                        // Failed to read value
                         Log.w(TAG, "Failed to read value.", error.toException());
+                        goOn(); // used to hang here forever
                     }
                 });
+        // no internet and nothing cached: don't wait forever (the update check is skipped)
+        new Handler(Looper.getMainLooper()).postDelayed(() -> goOn(), 8000);
+    }
 
-
+    private void goOn() {
+        if (moved || isFinishing()) return;
+        moved = true;
+        startActivity(new Intent(getApplicationContext(), StarterActivity.class));
+        finish();
     }
 }
