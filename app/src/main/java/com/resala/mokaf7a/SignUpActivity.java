@@ -18,13 +18,16 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.resala.mokaf7a.classes.User;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import static com.resala.mokaf7a.LoginActivity.branches;
 import static com.resala.mokaf7a.LoginActivity.userId;
 
 public class SignUpActivity extends AppCompatActivity {
     private FirebaseAuth mAuth;
+    EditText name_et;
     EditText email_et;
     EditText password_et;
     FirebaseDatabase database;
@@ -35,6 +38,7 @@ public class SignUpActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sign_up);
         mAuth = FirebaseAuth.getInstance();
+        name_et = findViewById(R.id.editTextName);
         email_et = findViewById(R.id.editTextTextEmail);
         password_et = findViewById(R.id.editTextPassword);
         spin = findViewById(R.id.branchSpinner);
@@ -75,10 +79,12 @@ public class SignUpActivity extends AppCompatActivity {
             userId = user.getUid();
             DatabaseReference usersRef = database.getReference("users");
             DatabaseReference currentUser = usersRef.child(userId);
-            currentUser.setValue(
-                    new User(
-                            spin.getSelectedItem().toString(),
-                            email_et.getText().toString().trim()));
+            // branch, email and (from 2.1) name; isSuper is never written by the app
+            Map<String, Object> newUser = new HashMap<>();
+            newUser.put("branch", spin.getSelectedItem().toString());
+            newUser.put("email", email_et.getText().toString().trim());
+            newUser.put("name", name_et.getText().toString().trim());
+            currentUser.setValue(newUser);
 
             Toast.makeText(this, "Account created Successfully..", Toast.LENGTH_SHORT).show();
             startActivity(new Intent(getApplicationContext(), MainActivity.class));
@@ -87,6 +93,14 @@ public class SignUpActivity extends AppCompatActivity {
 
     private boolean validateForm() {
         boolean valid = true;
+
+        String name = name_et.getText().toString().trim();
+        if (name.length() < 2) {
+            name_et.setError(name.isEmpty() ? "مطلوب" : "الاسم قصير");
+            valid = false;
+        } else {
+            name_et.setError(null);
+        }
 
         String email = email_et.getText().toString();
         if (TextUtils.isEmpty(email)) {

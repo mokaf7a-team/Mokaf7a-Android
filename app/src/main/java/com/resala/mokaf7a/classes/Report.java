@@ -1,5 +1,10 @@
 package com.resala.mokaf7a.classes;
 
+import androidx.annotation.Nullable;
+
+import com.google.firebase.database.Exclude;
+import com.resala.mokaf7a.utils.Trail;
+
 public class Report {
     public String address;
     public String app;
@@ -21,10 +26,24 @@ public class Report {
     public String notes;
     public String phoneNo;
     public String pushid;
-    public String second_feedback;
+    public String second_feedback; // not shown since 2.1; old values kept
     public String seen;
     public String state;
     public String case_name;
+
+    // who/when (2.1), see utils/Trail. Object, not String/Long: missing or unexpected values
+    // (old data, web edits) must never break loading; read them through the methods below.
+    public Object trail_contact_created_by;
+    public Object trail_contact_created_at;
+    public Object trail_contact_updated_by;
+    public Object trail_contact_updated_at;
+    public Object trail_feedback_created_by;
+    public Object trail_feedback_created_at;
+    public Object trail_feedback_updated_by;
+    public Object trail_feedback_updated_at;
+    public Object trail_transferred_from;
+    public Object trail_transferred_by;
+    public Object trail_transferred_at;
 
     //for new report
     public Report(String address,
@@ -73,4 +92,43 @@ public class Report {
         this.id = id;
     }
 
+
+    /* ****** who/when as text, null when not recorded ****** */
+
+    @Exclude
+    @Nullable
+    public String contactCreated() {
+        return Trail.line(trail_contact_created_by, trail_contact_created_at);
+    }
+
+    @Exclude
+    @Nullable
+    public String contactUpdated() {
+        return Trail.line(trail_contact_updated_by, trail_contact_updated_at);
+    }
+
+    @Exclude
+    @Nullable
+    public String feedbackCreated() {
+        return Trail.line(trail_feedback_created_by, trail_feedback_created_at);
+    }
+
+    @Exclude
+    @Nullable
+    public String feedbackUpdated() {
+        return Trail.line(trail_feedback_updated_by, trail_feedback_updated_at);
+    }
+
+    /** Branch it was last moved from, or null if never moved. */
+    @Exclude
+    @Nullable
+    public String transferredFrom() {
+        return Trail.text(trail_transferred_from);
+    }
+
+    @Exclude
+    @Nullable
+    public String transferred() {
+        return Trail.line(trail_transferred_by, trail_transferred_at);
+    }
 }
