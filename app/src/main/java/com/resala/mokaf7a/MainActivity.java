@@ -20,9 +20,10 @@ import androidx.viewpager.widget.ViewPager;
 import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.resala.mokaf7a.adapters.SectionsPagerAdapter;
+import com.resala.mokaf7a.utils.SuperDelete;
+import com.resala.mokaf7a.utils.Trail;
 
 import static com.resala.mokaf7a.LoginActivity.branches;
-import static com.resala.mokaf7a.LoginActivity.isAdmin;
 import static com.resala.mokaf7a.LoginActivity.isMrkzy;
 import static com.resala.mokaf7a.LoginActivity.userBranch;
 import static com.resala.mokaf7a.LoginActivity.userId;
@@ -41,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         mAuth = FirebaseAuth.getInstance();
+        Trail.loadWho(); // "name · email" for the trail_ fields
         SectionsPagerAdapter sectionsPagerAdapter =
                 new SectionsPagerAdapter(this, getSupportFragmentManager());
         ViewPager viewPager = findViewById(R.id.view_pager);
@@ -97,14 +99,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void logOut(View view) {
-        if (!isAdmin) {
-            mAuth.signOut();
-            userBranch = branches[9];
-            userId = "-1";
-
-        } else {
-            isAdmin = false;
-        }
+        Trail.clearWho();
+        SuperDelete.clear();
+        mAuth.signOut();
+        userBranch = branches[9];
+        userId = "-1";
         isMrkzy = false;
         finish();
     }

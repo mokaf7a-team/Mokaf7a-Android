@@ -34,7 +34,6 @@ import java.util.Map;
 
 import static android.content.ContentValues.TAG;
 import static com.resala.mokaf7a.LoginActivity.branches;
-import static com.resala.mokaf7a.LoginActivity.isAdmin;
 import static com.resala.mokaf7a.LoginActivity.isMrkzy;
 import static com.resala.mokaf7a.LoginActivity.userBranch;
 import static com.resala.mokaf7a.LoginActivity.userId;
@@ -128,7 +127,7 @@ public class StatisticsFragment extends Fragment {
 
         getBranchesTables();
         initializeLists();
-        if (!isAdmin) {
+        {
             progress = new ProgressDialog(getContext());
             progress.setTitle("Loading");
             progress.setMessage("لحظات معانا...");
@@ -160,10 +159,6 @@ public class StatisticsFragment extends Fragment {
                             Log.w(TAG, "Failed to read value.", error.toException());
                         }
                     });
-        } else {
-            branchTV.setText(userBranch);
-            refreshHamalat();
-            refreshReports();
         }
         return view;
     }

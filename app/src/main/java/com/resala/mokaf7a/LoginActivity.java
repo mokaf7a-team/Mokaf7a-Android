@@ -11,19 +11,11 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
-import com.resala.mokaf7a.classes.Admin;
 
 import static android.content.ContentValues.TAG;
 
@@ -32,7 +24,6 @@ public class LoginActivity extends AppCompatActivity {
     public static String userId;
     public static String userBranch;
     public static int branchOrder;
-    public static boolean isAdmin;
     public static boolean isMrkzy;
     public static String[] branches = {
             "المهندسين",
@@ -47,8 +38,6 @@ public class LoginActivity extends AppCompatActivity {
             "مركزي",
             "محافظات"
     };
-    FirebaseDatabase database;
-    Admin admin;
     Button login_btn;
     EditText email_et;
     EditText password_et;
@@ -61,36 +50,8 @@ public class LoginActivity extends AppCompatActivity {
         email_et = findViewById(R.id.editTextTextEmailAddress);
         password_et = findViewById(R.id.editTextTextPassword);
         login_btn = findViewById(R.id.login_btn);
-        login_btn.setEnabled(false);
-        login_btn.setBackgroundColor(
-                ContextCompat.getColor(this, R.color.disabledButton));
-
-        database = FirebaseDatabase.getInstance();
-        DatabaseReference adminAccount = database.getReference("AdminAccount");
-        adminAccount.addListenerForSingleValueEvent(
-                new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                        admin = dataSnapshot.getValue(Admin.class);
-                        login_btn.setEnabled(true);
-                        login_btn.setBackgroundResource(R.drawable.red_shape);
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        // Failed to read value
-                        Log.w(TAG, "Failed to read value.", error.toException());
-                    }
-                });
         FirebaseUser currentUser = mAuth.getCurrentUser();
         updateUI(currentUser);
-    }
-
-    private void makeAdminActions() {
-        isAdmin = true;
-        Toast.makeText(getApplicationContext(), "اتفضل يا استاذ ادمن ", Toast.LENGTH_SHORT).show();
-        startActivity(new Intent(getApplicationContext(), MainActivity.class));
-        finish();
     }
 
     private void updateUI(FirebaseUser user) {
@@ -149,55 +110,6 @@ public class LoginActivity extends AppCompatActivity {
         return valid;
     }
 
-    private boolean IsAdminDetails() {
-        if (!password_et.getText().toString().trim().equalsIgnoreCase(admin.password)) return false;
-        // check emails
-        if (email_et.getText().toString().trim().equalsIgnoreCase(admin.mohandseen)) {
-            userBranch = branches[0];
-            branchOrder = 0;
-            return true;
-        } else if (email_et.getText().toString().trim().equalsIgnoreCase(admin.maadi)) {
-            userBranch = branches[1];
-            branchOrder = 1;
-            return true;
-        } else if (email_et.getText().toString().trim().equalsIgnoreCase(admin.faisal)) {
-            userBranch = branches[2];
-            branchOrder = 2;
-            return true;
-        } else if (email_et.getText().toString().trim().equalsIgnoreCase(admin.mnasr)) {
-            userBranch = branches[3];
-            branchOrder = 3;
-            return true;
-        } else if (email_et.getText().toString().trim().equalsIgnoreCase(admin.msrelgdida)) {
-            userBranch = branches[4];
-            branchOrder = 4;
-            return true;
-        } else if (email_et.getText().toString().trim().equalsIgnoreCase(admin.october)) {
-            userBranch = branches[5];
-            branchOrder = 5;
-            return true;
-        } else if (email_et.getText().toString().trim().equalsIgnoreCase(admin.helwan)) {
-            userBranch = branches[6];
-            branchOrder = 6;
-            return true;
-        } else if (email_et.getText().toString().trim().equalsIgnoreCase(admin.alex)) {
-            userBranch = branches[7];
-            branchOrder = 7;
-            return true;
-        } else if (email_et.getText().toString().trim().equalsIgnoreCase(admin.mokattam)) {
-            userBranch = branches[8];
-            branchOrder = 8;
-            return true;
-        } else if (email_et.getText().toString().trim().equalsIgnoreCase(admin.mrkzy)) {
-            isMrkzy = true;
-            userBranch = branches[9];
-            branchOrder = 0;
-            return true;
-        } else return false;
-        //    return (email_et.getText().toString().equalsIgnoreCase(admin.email)
-        //        && password_et.getText().toString().equalsIgnoreCase(admin.password));
-    }
-
     public void loginClick(View view) {
         ConnectivityManager connectivityManager =
                 (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -211,15 +123,7 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
         }
-        if (IsAdminDetails()) makeAdminActions();
-        else { // not admin
-            Log.d(TAG, "user not admin ");
-            Log.d(TAG, "entered email : " + email_et.getText().toString());
-            Log.d(TAG, "entered pass : " + password_et.getText().toString());
-
-            isAdmin = false;
-            signIn(email_et.getText().toString(), password_et.getText().toString());
-        }
+        signIn(email_et.getText().toString().trim(), password_et.getText().toString());
     }
 
     public void resetPassword(View view) {
