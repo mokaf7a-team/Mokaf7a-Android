@@ -89,7 +89,7 @@ public class AddCasesActivity extends AppCompatActivity {
 
         String place = place_et.getText().toString();
         if (TextUtils.isEmpty(place)) {
-            place_et.setError("Required.");
+            place_et.setError("مطلوب");
             valid = false;
         } else {
             place_et.setError(null);

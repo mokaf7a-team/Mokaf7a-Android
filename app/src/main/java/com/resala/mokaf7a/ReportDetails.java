@@ -165,6 +165,7 @@ public class ReportDetails extends AppCompatActivity {
         month = cldr.get(Calendar.MONTH);
         year = cldr.get(Calendar.YEAR);
         reporterFeedbackDate_et.setInputType(InputType.TYPE_NULL);
+        reporterFeedbackDate_et.setFocusable(false); // first tap opens the picker (a focusable field needed two taps)
         reporterFeedbackDate_et.setOnClickListener(
                 v -> {
                     // date picker dialog
@@ -173,8 +174,10 @@ public class ReportDetails extends AppCompatActivity {
                     picker =
                             new DatePickerDialog(
                                     ReportDetails.this,
-                                    (view, year, monthOfYear, dayOfMonth) ->
-                                            reporterFeedbackDate_et.setText(Dates.iso(year, monthOfYear + 1, dayOfMonth)),
+                                    (view, year, monthOfYear, dayOfMonth) -> {
+                                        reporterFeedbackDate_et.setText(Dates.iso(year, monthOfYear + 1, dayOfMonth));
+                                        reporterFeedbackDate_et.setError(null); // a picked date clears "مطلوب"
+                                    },
                                     current != null ? current[0] : year,
                                     current != null ? current[1] - 1 : month,
                                     current != null ? current[2] : day);

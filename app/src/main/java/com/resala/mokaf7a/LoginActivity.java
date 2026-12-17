@@ -132,7 +132,7 @@ public class LoginActivity extends AppCompatActivity {
 
         String email = email_et.getText().toString();
         if (TextUtils.isEmpty(email)) {
-            email_et.setError("Required.");
+            email_et.setError("مطلوب");
             valid = false;
         } else {
             email_et.setError(null);
@@ -140,7 +140,7 @@ public class LoginActivity extends AppCompatActivity {
 
         String password = password_et.getText().toString();
         if (TextUtils.isEmpty(password)) {
-            password_et.setError("Required.");
+            password_et.setError("مطلوب");
             valid = false;
         } else {
             password_et.setError(null);

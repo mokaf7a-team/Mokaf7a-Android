@@ -17,6 +17,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.resala.mokaf7a.R;
 import com.resala.mokaf7a.classes.Case;
+import com.resala.mokaf7a.utils.Confirm;
 import com.resala.mokaf7a.utils.HamlaTotals;
 
 import java.util.ArrayList;
@@ -123,15 +124,17 @@ public class CasesAdapter extends RecyclerView.Adapter<CasesAdapter.ViewHolder> 
             if (view.getId() == delete_btn.getId()) {
                 database = FirebaseDatabase.getInstance();
                 final DatabaseReference hamalatRef = database.getReference("hamalat");
-                hamalatRef.child(hamlaKey).child("cases").child(itemClicked.getKey()).setValue(null, (error, ref) -> {
-                    // say "done" only if the server allowed it (BUG-20)
-                    if (error == null) {
-                        Toast.makeText(context, "تم الغاء الحالة", Toast.LENGTH_SHORT).show();
-                        HamlaTotals.recompute(hamalatRef.child(hamlaKey)); // BUG-21
-                    } else if (error.getCode() == DatabaseError.PERMISSION_DENIED)
-                        Toast.makeText(context, "غير مسموح لك بالحذف، تواصل مع المسؤول (الادمن) للحذف", Toast.LENGTH_LONG).show();
-                    else
-                        Toast.makeText(context, "لم يتم الحذف: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                Confirm.delete(view.getContext(), "مسح الحالة دي؟", () -> {
+                    hamalatRef.child(hamlaKey).child("cases").child(itemClicked.getKey()).setValue(null, (error, ref) -> {
+                        // say "done" only if the server allowed it (BUG-20)
+                        if (error == null) {
+                            Toast.makeText(context, "تم الغاء الحالة", Toast.LENGTH_SHORT).show();
+                            HamlaTotals.recompute(hamalatRef.child(hamlaKey)); // BUG-21
+                        } else if (error.getCode() == DatabaseError.PERMISSION_DENIED)
+                            Toast.makeText(context, "غير مسموح لك بالحذف، تواصل مع المسؤول (الادمن) للحذف", Toast.LENGTH_LONG).show();
+                        else
+                            Toast.makeText(context, "لم يتم الحذف: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                    });
                 });
             } else {
                 // do nothing till now

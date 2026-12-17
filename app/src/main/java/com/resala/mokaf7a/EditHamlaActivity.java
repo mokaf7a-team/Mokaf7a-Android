@@ -70,6 +70,7 @@ public class EditHamlaActivity extends AppCompatActivity {
         month = cldr.get(Calendar.MONTH);
         year = cldr.get(Calendar.YEAR);
         hamlaDate_et.setInputType(InputType.TYPE_NULL);
+        hamlaDate_et.setFocusable(false); // first tap opens the picker (a focusable field needed two taps)
         hamlaDate_et.setOnClickListener(
                 v -> {
                     // date picker dialog
@@ -78,8 +79,10 @@ public class EditHamlaActivity extends AppCompatActivity {
                     picker =
                             new DatePickerDialog(
                                     EditHamlaActivity.this,
-                                    (view, year, monthOfYear, dayOfMonth) ->
-                                            hamlaDate_et.setText(Dates.iso(year, monthOfYear + 1, dayOfMonth)),
+                                    (view, year, monthOfYear, dayOfMonth) -> {
+                                        hamlaDate_et.setText(Dates.iso(year, monthOfYear + 1, dayOfMonth));
+                                        hamlaDate_et.setError(null); // a picked date clears "مطلوب"
+                                    },
                                     current != null ? current[0] : year,
                                     current != null ? current[1] - 1 : month,
                                     current != null ? current[2] : day);
@@ -98,7 +101,7 @@ public class EditHamlaActivity extends AppCompatActivity {
 
         String road = hamlaRoad_et.getText().toString();
         if (TextUtils.isEmpty(road)) {
-            hamlaRoad_et.setError("Required.");
+            hamlaRoad_et.setError("مطلوب");
             valid = false;
         } else {
             hamlaRoad_et.setError(null);
@@ -106,7 +109,7 @@ public class EditHamlaActivity extends AppCompatActivity {
 
         String date = hamlaDate_et.getText().toString();
         if (TextUtils.isEmpty(date)) {
-            hamlaDate_et.setError("Required.");
+            hamlaDate_et.setError("مطلوب");
             valid = false;
         } else {
             hamlaDate_et.setError(null);

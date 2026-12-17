@@ -165,7 +165,7 @@ public class FormActivity extends AppCompatActivity implements AdapterView.OnIte
 
         String address = reporterAddressTV.getText().toString();
         if (TextUtils.isEmpty(address)) {
-            reporterAddressTV.setError("Required.");
+            reporterAddressTV.setError("مطلوب");
             valid = false;
         } else {
             reporterAddressTV.setError(null);
@@ -173,7 +173,7 @@ public class FormActivity extends AppCompatActivity implements AdapterView.OnIte
 
         String name = reporterNameTV.getText().toString();
         if (TextUtils.isEmpty(name)) {
-            reporterNameTV.setError("Required.");
+            reporterNameTV.setError("مطلوب");
             valid = false;
         } else {
             reporterNameTV.setError(null);
@@ -181,7 +181,7 @@ public class FormActivity extends AppCompatActivity implements AdapterView.OnIte
 
         String phone = reporterPhoneTV.getText().toString();
         if (TextUtils.isEmpty(phone)) {
-            reporterPhoneTV.setError("Required.");
+            reporterPhoneTV.setError("مطلوب");
             valid = false;
         } else {
             reporterPhoneTV.setError(null);

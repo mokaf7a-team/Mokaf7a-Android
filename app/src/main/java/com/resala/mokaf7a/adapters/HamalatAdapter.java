@@ -18,6 +18,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.resala.mokaf7a.EditHamlaActivity;
 import com.resala.mokaf7a.R;
+import com.resala.mokaf7a.utils.Confirm;
 import com.resala.mokaf7a.classes.Hamla;
 
 import java.util.ArrayList;
@@ -138,14 +139,16 @@ public class HamalatAdapter extends RecyclerView.Adapter<HamalatAdapter.ViewHold
             if (view.getId() == delete_btn.getId()) {
                 database = FirebaseDatabase.getInstance();
                 final DatabaseReference hamalatRef = database.getReference("hamalat");
-                hamalatRef.child(itemClicked.getKey()).setValue(null, (error, ref) -> {
-                    // say "done" only if the server allowed it (BUG-20)
-                    if (error == null)
-                        Toast.makeText(context, "تم الغاء الحملة", Toast.LENGTH_SHORT).show();
-                    else if (error.getCode() == DatabaseError.PERMISSION_DENIED)
-                        Toast.makeText(context, "غير مسموح لك بالحذف، تواصل مع المسؤول (الادمن) للحذف", Toast.LENGTH_LONG).show();
-                    else
-                        Toast.makeText(context, "لم يتم الحذف: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                Confirm.delete(view.getContext(), "مسح الحملة دي بكل حالاتها؟", () -> {
+                    hamalatRef.child(itemClicked.getKey()).setValue(null, (error, ref) -> {
+                        // say "done" only if the server allowed it (BUG-20)
+                        if (error == null)
+                            Toast.makeText(context, "تم الغاء الحملة", Toast.LENGTH_SHORT).show();
+                        else if (error.getCode() == DatabaseError.PERMISSION_DENIED)
+                            Toast.makeText(context, "غير مسموح لك بالحذف، تواصل مع المسؤول (الادمن) للحذف", Toast.LENGTH_LONG).show();
+                        else
+                            Toast.makeText(context, "لم يتم الحذف: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                    });
                 });
             } else {
                 Intent intent;
