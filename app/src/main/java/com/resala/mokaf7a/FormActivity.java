@@ -141,7 +141,7 @@ public class FormActivity extends AppCompatActivity implements AdapterView.OnIte
                 , reporterSeenTV.getSelectedItem().toString()
                 , reporterPlaceTV.getSelectedItem().toString()), (error, ref) -> {
             if (error == null) {
-                showSentConfirmation(ref.getKey());
+                showSentConfirmation();
             } else {
                 view.setEnabled(true);
                 Toast.makeText(this, "لم يتم ارسال البلاغ: " + error.getMessage(), Toast.LENGTH_LONG).show();
@@ -149,12 +149,11 @@ public class FormActivity extends AppCompatActivity implements AdapterView.OnIte
         });
     }
 
-    /** Shown only after the server saved the report, with a short reference for follow-up. */
-    private void showSentConfirmation(String key) {
-        String ref = key != null && key.length() >= 6 ? key.substring(key.length() - 6) : String.valueOf(key);
+    /** Shown only after the server saved the report. */
+    private void showSentConfirmation() {
         new AlertDialog.Builder(this)
                 .setTitle("تم تسجيل البلاغ بنجاح")
-                .setMessage("رقم البلاغ المرجعي: " + ref + "\nشكرا ليك، الفرع هيتواصل معاك.")
+                .setMessage("شكرا ليك، الفرع هيتواصل معاك.")
                 .setCancelable(false)
                 .setPositiveButton("تمام", (d, w) -> finish())
                 .show();
