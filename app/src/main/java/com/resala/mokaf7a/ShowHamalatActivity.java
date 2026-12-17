@@ -13,6 +13,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.resala.mokaf7a.adapters.HamalatAdapter;
+import com.resala.mokaf7a.utils.SuperDelete;
 import com.resala.mokaf7a.classes.Hamla;
 import com.resala.mokaf7a.utils.Numbers;
 
@@ -42,6 +43,7 @@ public class ShowHamalatActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(getApplicationContext()));
         adapter = new HamalatAdapter(hamalatItems, getApplicationContext());
         recyclerView.setAdapter(adapter);
+        SuperDelete.whenSuper(adapter::notifyDataSetChanged); // shows the delete buttons
 
         hamalatListener = hamalatRef.addValueEventListener(new ValueEventListener() {
             @Override

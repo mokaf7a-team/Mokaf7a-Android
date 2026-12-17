@@ -22,8 +22,11 @@ import com.resala.mokaf7a.adapters.CasesAdapter;
 import com.resala.mokaf7a.classes.Case;
 import com.resala.mokaf7a.utils.Numbers;
 import com.resala.mokaf7a.utils.HamlaTotals;
+import com.resala.mokaf7a.utils.Trail;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class AddCasesActivity extends AppCompatActivity {
     String key;
@@ -95,9 +98,9 @@ public class AddCasesActivity extends AppCompatActivity {
             place_et.setError(null);
         }
         // whole numbers only, Arabic digits accepted (BUG-18/19); per-case limits from QA report
-        if (Numbers.readInRange(mealsCount_et, 0, 20) == null) valid = false;
-        if (Numbers.readInRange(blanketsCount_et, 0, 20) == null) valid = false;
-        if (Numbers.readInRange(clothesCount_et, 0, 999) == null) valid = false;
+        if (Numbers.readInRange(mealsCount_et, 0, 99) == null) valid = false;
+        if (Numbers.readInRange(blanketsCount_et, 0, 99) == null) valid = false;
+        if (Numbers.readInRange(clothesCount_et, 0, 99) == null) valid = false;
         return valid;
 
     }
@@ -109,12 +112,15 @@ public class AddCasesActivity extends AppCompatActivity {
         String caseLabel = place_et.getText().toString().trim();
         // fields clear right away (cases are entered quickly on the street, often with weak
         // signal; the case shows in the list from the local copy). Only a rejection is reported.
-        casesRef.setValue(new Case(
-                caseLabel,
-                caseName_et.getText().toString().trim(),
-                Numbers.readInRange(mealsCount_et, 0, 20),
-                Numbers.readInRange(blanketsCount_et, 0, 20),
-                Numbers.readInRange(clothesCount_et, 0, 999)), (error, ref) -> {
+        // same fields as before (Case) plus who added it and when
+        Map<String, Object> newCase = new HashMap<>();
+        newCase.put("location", caseLabel);
+        newCase.put("name", caseName_et.getText().toString().trim());
+        newCase.put("meals", Numbers.readInRange(mealsCount_et, 0, 99));
+        newCase.put("blankets", Numbers.readInRange(blanketsCount_et, 0, 99));
+        newCase.put("clothes", Numbers.readInRange(clothesCount_et, 0, 99));
+        Trail.stamp(newCase, "created");
+        casesRef.setValue(newCase, (error, ref) -> {
             if (error != null) {
                 Toast.makeText(getApplicationContext(),
                         "لم يتم حفظ الحالة (" + caseLabel + "): " + error.getMessage(),

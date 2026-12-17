@@ -13,11 +13,14 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.resala.mokaf7a.classes.Hamla;
 
 import com.resala.mokaf7a.utils.Numbers;
 
 import com.resala.mokaf7a.utils.Dates;
+import com.resala.mokaf7a.utils.Trail;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import java.util.Calendar;
 import java.util.Locale;
@@ -114,11 +117,19 @@ public class AddHamlaActivity extends AppCompatActivity {
         }
         hamalatRef = database.getReference("hamalat").push();
         view.setEnabled(false);
-        hamalatRef.setValue(new Hamla(userBranch
-                , Numbers.readInRange(boysCount_et, 0, 300)
-                , Numbers.readInRange(girlsCount_et, 0, 300)
-                , hamlaRoad_et.getText().toString().trim()
-                , hamlaDate_et.getText().toString().trim()), (error, ref) -> {
+        // same fields as before (Hamla) plus who added it and when
+        Map<String, Object> hamla = new HashMap<>();
+        hamla.put("branch", userBranch);
+        hamla.put("boys_count", Numbers.readInRange(boysCount_et, 0, 300));
+        hamla.put("girls_count", Numbers.readInRange(girlsCount_et, 0, 300));
+        hamla.put("road", hamlaRoad_et.getText().toString().trim());
+        hamla.put("date", hamlaDate_et.getText().toString().trim());
+        hamla.put("allCases", 0);
+        hamla.put("allMeals", 0);
+        hamla.put("allBlankets", 0);
+        hamla.put("allClothes", 0);
+        Trail.stamp(hamla, "created");
+        hamalatRef.setValue(hamla, (error, ref) -> {
             if (error == null) {
                 Toast.makeText(this, "تم تسجيل الحملة بنجاح", Toast.LENGTH_SHORT).show();
                 Intent intent = new Intent(getApplicationContext(), AddCasesActivity.class);
