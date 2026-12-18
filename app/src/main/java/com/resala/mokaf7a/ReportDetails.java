@@ -11,7 +11,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -19,6 +18,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import com.resala.mokaf7a.utils.Session;
 import com.resala.mokaf7a.utils.Numbers;
 
 import com.resala.mokaf7a.utils.Dates;
@@ -34,10 +34,9 @@ import java.util.Map;
 import java.util.Objects;
 
 import static com.resala.mokaf7a.LoginActivity.branches;
-import static com.resala.mokaf7a.LoginActivity.isMrkzy;
 import static com.resala.mokaf7a.fragments.ShowDataFragment.t3amolTypes;
 
-public class ReportDetails extends AppCompatActivity {
+public class ReportDetails extends SignedInActivity {
     FirebaseDatabase database;
     EditText reportDescription_et;
     EditText reporterFirstFeedback_et;
@@ -89,6 +88,7 @@ public class ReportDetails extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (noSession) return;
         setContentView(R.layout.activity_report_details);
         database = FirebaseDatabase.getInstance();
         Intent intent = getIntent();
@@ -167,7 +167,7 @@ public class ReportDetails extends AppCompatActivity {
         reporterBranch_et.setText(branchText);
         reporterAreaTV.setText(areaText);
         // fixed lists instead of free text; only central users may move a report to another branch
-        Dropdown.fixedList(reporterBranch_et, reportBranches(), isMrkzy);
+        Dropdown.fixedList(reporterBranch_et, reportBranches(), Session.isMrkzy());
         Dropdown.fixedList(reporterFeedbackType_et, feedbackTypes(), true);
         /* ************************************************/
 
@@ -278,7 +278,7 @@ public class ReportDetails extends AppCompatActivity {
         values.put("clothes_num", clothes);
         values.put("notes", text(reportDescription_et));
         values.put("case_name", text(caseName_et));
-        if (isMrkzy) {
+        if (Session.isMrkzy()) {
             values.put("branch", text(reporterBranch_et));
             values.put("area", text(reporterAreaTV));
         }

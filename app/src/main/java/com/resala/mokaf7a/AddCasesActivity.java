@@ -9,7 +9,6 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -28,7 +27,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-public class AddCasesActivity extends AppCompatActivity {
+public class AddCasesActivity extends SignedInActivity {
     String key;
     FirebaseDatabase database;
     DatabaseReference hamalatRef;
@@ -46,6 +45,7 @@ public class AddCasesActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (noSession) return;
         setContentView(R.layout.activity_add_cases);
         database = FirebaseDatabase.getInstance();
         Intent intent = getIntent();

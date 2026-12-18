@@ -9,11 +9,11 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
+import com.resala.mokaf7a.utils.Session;
 import com.resala.mokaf7a.utils.Numbers;
 
 import com.resala.mokaf7a.utils.Dates;
@@ -25,9 +25,8 @@ import java.util.Map;
 import java.util.Calendar;
 import java.util.Locale;
 
-import static com.resala.mokaf7a.LoginActivity.userBranch;
 
-public class AddHamlaActivity extends AppCompatActivity {
+public class AddHamlaActivity extends SignedInActivity {
 
     private static final String TAG = "hamalat";
     EditText hamlaDate_et;
@@ -45,6 +44,7 @@ public class AddHamlaActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (noSession) return;
         setContentView(R.layout.activity_add_hamla);
         database = FirebaseDatabase.getInstance();
 
@@ -111,7 +111,7 @@ public class AddHamlaActivity extends AppCompatActivity {
 
     public void AddHamla(View view) {
         if (!validateForm()) return;
-        if (userBranch == null) {
+        if (Session.branch() == null) {
             Toast.makeText(this, "لسه بنحمل بيانات الفرع، حاول تاني", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -119,7 +119,7 @@ public class AddHamlaActivity extends AppCompatActivity {
         view.setEnabled(false);
         // same fields as before (Hamla) plus who added it and when
         Map<String, Object> hamla = new HashMap<>();
-        hamla.put("branch", userBranch);
+        hamla.put("branch", Session.branch());
         hamla.put("boys_count", Numbers.readInRange(boysCount_et, 0, 300));
         hamla.put("girls_count", Numbers.readInRange(girlsCount_et, 0, 300));
         hamla.put("road", hamlaRoad_et.getText().toString().trim());

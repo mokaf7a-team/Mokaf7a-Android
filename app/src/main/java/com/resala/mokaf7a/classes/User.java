@@ -1,7 +1,5 @@
 package com.resala.mokaf7a.classes;
 
-import static com.resala.mokaf7a.LoginActivity.branches;
-
 public class User {
     public String branch;
     public String email;
@@ -9,8 +7,7 @@ public class User {
     public Boolean isSuper; // set by hand in the Firebase console only; may delete
 
     public User() {
-        this.branch = branches[9];
-        this.email = " ";
+        // no default branch: a record without one must not read as مركزي (sees every branch)
     }
 
     public User(String branch, String email) {

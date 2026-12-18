@@ -22,6 +22,7 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.resala.mokaf7a.utils.Session;
 import com.resala.mokaf7a.R;
 import com.resala.mokaf7a.adapters.ReportsAdapter;
 import com.resala.mokaf7a.classes.Report;
@@ -31,8 +32,6 @@ import java.util.Arrays;
 
 import static android.content.ContentValues.TAG;
 import static com.resala.mokaf7a.LoginActivity.branches;
-import static com.resala.mokaf7a.LoginActivity.isMrkzy;
-import static com.resala.mokaf7a.LoginActivity.userBranch;
 
 public class ShowDataFragment extends Fragment {
     Spinner spin;
@@ -66,14 +65,13 @@ public class ShowDataFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (!isMrkzy) {
+        if (!Session.isMrkzy()) {
             textView.setVisibility(View.GONE);
             branchSpin.setVisibility(View.GONE);
         } else {
             textView.setVisibility(View.VISIBLE);
             branchSpin.setVisibility(View.VISIBLE);
         }
-        // the user's branch is loaded by the statistics tab, maybe after this list loaded
         applyFilters();
     }
 
@@ -167,10 +165,10 @@ public class ShowDataFragment extends Fragment {
             current_id++;
             report.setId(current_id);
             String reportBranch = report.branch == null ? "" : report.branch.trim();
-            if (isMrkzy && !branchSpin.getSelectedItem().toString().equals(branches[9]) && !reportBranch.equals(branchSpin.getSelectedItem().toString()))
+            if (Session.isMrkzy() && !branchSpin.getSelectedItem().toString().equals(branches[9]) && !reportBranch.equals(branchSpin.getSelectedItem().toString()))
                 continue;
 
-            if (!isMrkzy && !reportBranch.equals(userBranch))
+            if (!Session.isMrkzy() && !reportBranch.equals(Session.branch()))
                 continue;
 
             if (unFinishedTwasolFilter) {

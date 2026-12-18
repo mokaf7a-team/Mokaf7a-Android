@@ -14,7 +14,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -32,7 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-public class EditHamlaActivity extends AppCompatActivity {
+public class EditHamlaActivity extends SignedInActivity {
 
     private static final String TAG = "hamalat";
 
@@ -70,6 +69,7 @@ public class EditHamlaActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (noSession) return;
         setContentView(R.layout.activity_add_hamla);
         database = FirebaseDatabase.getInstance();
         Intent intent = getIntent();

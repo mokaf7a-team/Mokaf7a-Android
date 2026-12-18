@@ -3,7 +3,6 @@ package com.resala.mokaf7a;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -12,6 +11,7 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.resala.mokaf7a.utils.Session;
 import com.resala.mokaf7a.adapters.HamalatAdapter;
 import com.resala.mokaf7a.utils.SuperDelete;
 import com.resala.mokaf7a.classes.Hamla;
@@ -20,10 +20,8 @@ import com.resala.mokaf7a.utils.Numbers;
 import java.util.ArrayList;
 
 import static com.resala.mokaf7a.LoginActivity.branches;
-import static com.resala.mokaf7a.LoginActivity.isMrkzy;
-import static com.resala.mokaf7a.LoginActivity.userBranch;
 
-public class ShowHamalatActivity extends AppCompatActivity {
+public class ShowHamalatActivity extends SignedInActivity {
     FirebaseDatabase database;
     DatabaseReference hamalatRef;
     ValueEventListener hamalatListener;
@@ -34,6 +32,7 @@ public class ShowHamalatActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (noSession) return;
         setContentView(R.layout.activity_show_hamalat);
         database = FirebaseDatabase.getInstance();
         hamalatRef = database.getReference("hamalat");
@@ -52,7 +51,7 @@ public class ShowHamalatActivity extends AppCompatActivity {
                 for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
                     Hamla hamla = snapshot.getValue(Hamla.class);
                     if (hamla != null && hamla.branch != null) {
-                        if (hamla.branch.equals(branches[9]) || isMrkzy || hamla.branch.equals(userBranch)) {
+                        if (hamla.branch.equals(branches[9]) || Session.isMrkzy() || hamla.branch.equals(Session.branch())) {
                             hamla.setKey(snapshot.getKey());
                             // totals from the cases inside this same snapshot (BUG-07): no extra
                             // async read, so no late or duplicate rows

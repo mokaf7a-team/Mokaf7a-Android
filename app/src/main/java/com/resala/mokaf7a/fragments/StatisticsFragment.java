@@ -1,14 +1,12 @@
 package com.resala.mokaf7a.fragments;
 
 import android.annotation.SuppressLint;
-import android.app.ProgressDialog;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -24,8 +22,8 @@ import com.resala.mokaf7a.R;
 import com.resala.mokaf7a.adapters.Top5Adapter;
 import com.resala.mokaf7a.classes.Report;
 import com.resala.mokaf7a.classes.Top5Item;
-import com.resala.mokaf7a.classes.User;
 import com.resala.mokaf7a.utils.Numbers;
+import com.resala.mokaf7a.utils.Session;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,20 +32,15 @@ import java.util.Map;
 
 import static android.content.ContentValues.TAG;
 import static com.resala.mokaf7a.LoginActivity.branches;
-import static com.resala.mokaf7a.LoginActivity.isMrkzy;
-import static com.resala.mokaf7a.LoginActivity.userBranch;
-import static com.resala.mokaf7a.LoginActivity.userId;
 import static com.resala.mokaf7a.fragments.ShowDataFragment.t3amolTypes;
 
 public class StatisticsFragment extends Fragment {
     private static final int BRANCHES_COUNT = 9;
 
     FirebaseDatabase database;
-    DatabaseReference usersRef;
     View view;
     TextView branchTV;
 
-    private ProgressDialog progress;
 
     DatabaseReference reportsRef;
     ValueEventListener reportsListener;
@@ -99,7 +92,7 @@ public class StatisticsFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (userBranch != null) branchTV.setText(userBranch);
+        if (Session.branch() != null) branchTV.setText(Session.branch());
     }
 
     @Override
@@ -127,39 +120,11 @@ public class StatisticsFragment extends Fragment {
 
         getBranchesTables();
         initializeLists();
-        {
-            progress = new ProgressDialog(getContext());
-            progress.setTitle("Loading");
-            progress.setMessage("لحظات معانا...");
-            progress.setCancelable(false); // disable dismiss by tapping outside of the dialog
-            progress.show();
-            if (userId == null) {
-                Toast.makeText(getContext(), "something went wrong", Toast.LENGTH_SHORT).show();
-                getActivity().finish();
-            }
-            usersRef = database.getReference("users").child(userId);
-            usersRef.addListenerForSingleValueEvent(
-                    new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                            User user = dataSnapshot.getValue(User.class);
-                            if (user != null) {
-                                userBranch = user.branch;
-                                isMrkzy = userBranch.trim().equals("مركزي");
-                                branchTV.setText(userBranch);
-                                refreshHamalat();
-                                refreshReports();
-                            }
-                            progress.dismiss();
-                        }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {
-                            // Failed to read value
-                            Log.w(TAG, "Failed to read value.", error.toException());
-                        }
-                    });
-        }
+        // the screen is only built with a loaded session (SignedInActivity), so the branch is known
+        if (Session.branch() == null) return view;
+        branchTV.setText(Session.branch());
+        refreshHamalat();
+        refreshReports();
         return view;
     }
 

@@ -1,6 +1,7 @@
 package com.resala.mokaf7a;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -13,22 +14,16 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.viewpager.widget.ViewPager;
 
 import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.resala.mokaf7a.adapters.SectionsPagerAdapter;
+import com.resala.mokaf7a.utils.Session;
 import com.resala.mokaf7a.utils.SuperDelete;
-import com.resala.mokaf7a.utils.Trail;
 
-import static com.resala.mokaf7a.LoginActivity.branches;
-import static com.resala.mokaf7a.LoginActivity.isMrkzy;
-import static com.resala.mokaf7a.LoginActivity.userBranch;
-import static com.resala.mokaf7a.LoginActivity.userId;
-
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends SignedInActivity {
     private FirebaseAuth mAuth;
     Button logOut_btn;
     public TabLayout.Tab tab0;
@@ -40,9 +35,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (noSession) return;
         setContentView(R.layout.activity_main);
         mAuth = FirebaseAuth.getInstance();
-        Trail.loadWho(); // "name · email" for the trail_ fields
+        recheckBranch();
         SectionsPagerAdapter sectionsPagerAdapter =
                 new SectionsPagerAdapter(this, getSupportFragmentManager());
         ViewPager viewPager = findViewById(R.id.view_pager);
@@ -98,13 +94,30 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * The session may come from the phone (saved at an earlier login), so read the user again:
+     * a branch changed in the console applies now, and a removed branch logs the user out.
+     */
+    private void recheckBranch() {
+        String before = Session.branch();
+        Session.load(this, error -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (error == null) {
+                if (!Session.branch().equals(before)) recreate();
+            } else if (Session.NO_BRANCH.equals(error)) {
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                logOut(null);
+            }
+            // no internet or no permission: keep the saved session
+        });
+    }
+
     public void logOut(View view) {
-        Trail.clearWho();
+        Session.clear(this);
         SuperDelete.clear();
         mAuth.signOut();
-        userBranch = branches[9];
-        userId = "-1";
-        isMrkzy = false;
+        startActivity(new Intent(this, StarterActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         finish();
     }
 }

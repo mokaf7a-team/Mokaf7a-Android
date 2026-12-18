@@ -3,7 +3,10 @@ package com.resala.mokaf7a;
 import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
+import android.app.ProgressDialog;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
@@ -16,15 +19,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.resala.mokaf7a.utils.Session;
 
 import static android.content.ContentValues.TAG;
 
 public class LoginActivity extends AppCompatActivity {
     private FirebaseAuth mAuth;
-    public static String userId;
-    public static String userBranch;
-    public static int branchOrder;
-    public static boolean isMrkzy;
     public static String[] branches = {
             "المهندسين",
             "المعادي",
@@ -55,17 +55,55 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void updateUI(FirebaseUser user) {
-        if (user != null) {
-            // Signed in
-            userId = user.getUid();
-            if (userId != null) {
-                Toast.makeText(this, "اهلا ييك", Toast.LENGTH_SHORT).show();
-                startActivity(new Intent(getApplicationContext(), MainActivity.class));
-                finish();
+        if (user == null) {
+            Toast.makeText(this, "حاول مرة اخري", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        // saved on the phone from an earlier login: no need to wait for the network
+        if (Session.ready(this)) {
+            openMain();
+            return;
+        }
+        loadSession();
+    }
+
+    /** Opens the main screen only once the user's branch is loaded; never without it. */
+    private void loadSession() {
+        login_btn.setEnabled(false);
+        ProgressDialog progress = new ProgressDialog(this);
+        progress.setMessage("لحظات معانا...");
+        progress.setCancelable(false);
+        progress.show();
+        Handler handler = new Handler(Looper.getMainLooper());
+        boolean[] finished = {false};
+        Runnable timeout = () -> {
+            if (finished[0] || isFinishing()) return;
+            finished[0] = true;
+            progress.dismiss();
+            login_btn.setEnabled(true);
+            Toast.makeText(this, "مقدرناش نحمل بيانات حسابك، اتأكد من النت وحاول تاني", Toast.LENGTH_LONG).show();
+        };
+        handler.postDelayed(timeout, 15000);
+        // an answer after the timeout (internet came back) still counts
+        Session.load(this, error -> {
+            if (isFinishing()) return;
+            finished[0] = true;
+            handler.removeCallbacks(timeout);
+            progress.dismiss();
+            if (error == null) {
+                openMain();
                 return;
             }
-        }
-        Toast.makeText(this, "حاول مرة اخري", Toast.LENGTH_SHORT).show();
+            if (Session.NO_BRANCH.equals(error)) mAuth.signOut();
+            login_btn.setEnabled(true);
+            Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+        });
+    }
+
+    private void openMain() {
+        Toast.makeText(this, "اهلا ييك", Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(getApplicationContext(), MainActivity.class));
+        finish();
     }
 
     private void signIn(String email, String password) {

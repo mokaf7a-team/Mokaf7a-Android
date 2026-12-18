@@ -1,15 +1,11 @@
 package com.resala.mokaf7a.utils;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ServerValue;
-import com.google.firebase.database.ValueEventListener;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -27,41 +23,13 @@ public final class Trail {
 
     public static final String PREFIX = "trail_";
 
-    private static String who;
-
     private Trail() {
     }
 
-    /** Loads the user's name once, so {@link #who()} can show "name · email". Call after login. */
-    public static void loadWho() {
-        who = null; // never keep a previous user's name
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) return;
-        FirebaseDatabase.getInstance().getReference("users").child(user.getUid()).child("name")
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        Object name = snapshot.getValue();
-                        String email = user.getEmail() == null ? "" : user.getEmail();
-                        who = name instanceof String && !((String) name).trim().isEmpty()
-                                ? ((String) name).trim() + " · " + email
-                                : email;
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                    }
-                });
-    }
-
-    /** Forget the logged-in user's name. Call on logout. */
-    public static void clearWho() {
-        who = null;
-    }
-
-    /** "name · email", or just the email when there's no name (all users before 2.1). */
+    /** "name · email" from the session; just the email when there's no name (all users before 2.1). */
     public static String who() {
-        if (who != null) return who;
+        String who = Session.who();
+        if (who != null && !who.isEmpty()) return who;
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user != null && user.getEmail() != null) return user.getEmail();
         return "غير معروف"; // not logged in (shouldn't happen: only logged-in screens stamp)
